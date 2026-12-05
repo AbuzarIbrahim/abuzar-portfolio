@@ -187,8 +187,8 @@ const SIDE_HEAD = blob([
   [-7.8, 3.4],
   [-8.7, 0],
 ], 0.8)
-// shaggy hair in profile, fringe hanging over the eyes, wispy at the nape
-const SIDE_HAIR = "M11.8 -0.6 C11 -3 10.6 -4.4 11.6 -5.6 C13.6 -8.6 13.4 -14.6 9.4 -18 C5 -21.6 -3 -21.6 -8 -18.6 C-12.4 -16 -13.6 -10 -12.6 -4.6 C-12.2 -1.6 -11.2 1.2 -10 2.6 C-9.4 0.6 -8.6 -1 -7.6 -1.6 C-7 0.4 -6.4 1.6 -5.6 2.2 C-5.2 -1.6 -4 -4.4 -1.8 -6.4 C0.2 -7 1.4 -5 1.8 -2.4 C2.6 -4.6 3.8 -6.2 5.2 -6.6 C6 -4.8 7.2 -2.6 8.6 -1.2 C8.8 -3 9 -4.4 9.8 -5.2 C10.4 -3.4 10.9 -1.8 11.8 -0.6 Z"
+// short tousled crop in profile
+const SIDE_HAIR = "M9.2 -6.6 L10.6 -8 L9.6 -9.2 L11 -10.4 L9.4 -11.4 L9.8 -13.2 L7.8 -13.4 L7.4 -15.4 L5.2 -14.8 L3.8 -16.6 L1.8 -15.4 L0 -16.8 L-1.8 -15.4 L-3.8 -16.2 L-4.8 -14.4 L-7 -14.6 L-7.2 -12.6 L-9.4 -12.2 L-8.8 -10.2 L-10.6 -9.2 L-9.2 -7.6 L-10.2 -5.8 L-8.6 -5 L-8.8 -2.6 L-7.4 -3.6 L-6.2 -2.4 L-5.8 -5.4 L-3.4 -7.4 L-0.4 -8 L1.6 -5.6 L2.8 -8 L5 -8.6 L7 -8 Z"
 
 /** Shoulder joint for a side-view pose (same maths as <Figure>). */
 export function shoulderOf(pose: Pose): Pt {
@@ -279,8 +279,8 @@ export function Figure({ pose }: { pose: Pose }) {
         </g>
         <Part d={SIDE_HAIR} fill={CLOTH} sw={1.4} />
         <g stroke="rgba(255,255,255,0.34)" strokeWidth={0.8} fill="none" strokeLinecap="round">
-          <path d="M9 -16 Q2 -19 -7 -15" />
-          <path d="M4 -13 Q-3 -10 -8 -3" opacity={0.5} />
+          <path d="M7 -13 Q2 -15.4 -5.4 -13" />
+          <path d="M3.6 -11 Q-2 -10.4 -6.6 -6" opacity={0.5} />
         </g>
         {/* heavy brow, hooded eye, lips */}
         <path d="M5.6 -3.2 L9.6 -2.6" stroke={CLOTH} strokeWidth={1.7} strokeLinecap="round" />
@@ -438,8 +438,8 @@ const FACE = blob([
   [-8.9, 0],
 ], 0.8)
 
-// shaggy, messy layered hair with a heavy uneven fringe down to the eyes
-const HAIR = "M-9.6 0 C-12.4 -4 -13.4 -10.4 -11.6 -14.8 C-9.6 -20.4 -3.8 -22.8 1.6 -22.6 C7.6 -22.4 12.4 -19 13.2 -13 C13.8 -9 13.2 -4.6 11.4 -1.6 C10.6 -2.8 10 -4 9.6 -5.2 C9.2 -3.4 8.6 -1.8 7.6 -0.6 C7 -2.6 6.4 -4 5.6 -5 C5 -3 3.8 -1.2 2.6 -0.4 C2.2 -2.4 1.4 -4 0.4 -5 C-0.4 -3 -1.6 -1.4 -3 -0.6 C-3.2 -2.6 -3.8 -4.2 -4.8 -5 C-5.6 -3 -6.8 -1.4 -8 -0.6 C-8.2 -2.4 -8.4 -3.8 -8.6 -4.8 C-9 -3.2 -9.3 -1.6 -9.6 0 Z"
+// short, close-cropped tousled hair: small messy tufts, short fringe
+const HAIR = "M-9.2 -4.6 C-10 -7 -10.4 -9.6 -10 -11.4 L-11 -12.4 L-9.6 -13.4 L-9.8 -15 L-8 -15.2 L-7.4 -16.6 L-5.4 -16.2 L-4 -17.6 L-2 -16.6 L0 -17.8 L2 -16.6 L4 -17.6 L5.4 -16.2 L7.4 -16.6 L8 -15.2 L9.8 -15 L9.6 -13.4 L11 -12.4 L10 -11.4 C10.4 -9.6 10 -7 9.2 -4.6 L8.6 -6.8 L7.4 -7.8 L6.6 -6.6 L5.4 -8.8 L4.2 -7.4 L3 -9.4 L1.4 -7.8 L0 -9.6 L-1.4 -7.8 L-3 -9.4 L-4.2 -7.4 L-5.4 -8.8 L-6.6 -6.6 L-7.4 -7.8 L-8.6 -6.8 Z"
 
 function FrontArm({ S, E, W }: { S: Pt; E: Pt; W: Pt }) {
   const k = norm(sub(W, E))
@@ -558,8 +558,8 @@ export function FrontFigure({ pose: p, power = 0 }: { pose: FPose; power?: numbe
         )}
         <path d={HAIR} fill={CLOTH} stroke={OUT} strokeWidth={1.5} strokeLinejoin="round" />
         <g stroke="rgba(255,255,255,0.34)" strokeWidth={0.75} fill="none" strokeLinecap="round">
-          <path d="M-6 -18 C-2 -14 1 -9 1.6 -6" />
-          <path d="M4 -20 C7 -16 9 -11 9.4 -7" />
+          <path d="M-5 -14 C-3 -12.6 -1.6 -11 -1 -9.8" />
+          <path d="M4 -15 C5.4 -13 6.4 -11.4 6.8 -9.6" />
         </g>
       </g>
       <FrontArm S={Sl} E={p.lE} W={p.lW} />

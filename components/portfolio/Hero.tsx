@@ -16,8 +16,18 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
   )
 
   return (
-    <section id="about" className="relative flex min-h-[100svh] items-center px-5 py-28 sm:px-10 md:px-16">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1fr_auto_1fr] md:gap-12">
+    <section id="about" className="relative flex min-h-[100svh] items-center overflow-hidden px-5 py-28 sm:px-10 md:px-16">
+      {/* cinematic backdrop: blood-red haze, the eclipse, vignette */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(224,25,43,0.24),transparent_62%)]" />
+        <div className="eclipse absolute left-1/2 top-[calc(50%-min(40vh,330px))] h-[min(52vw,240px)] w-[min(52vw,240px)] -translate-x-1/2">
+          <span className="eclipse-corona" />
+          <span className="eclipse-ring" />
+          <span className="eclipse-disc" />
+        </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.5)_100%)]" />
+      </div>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1fr_auto_1fr] md:gap-12">
         <div className="space-y-7">
           <Reveal>
             <h2 className="text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">

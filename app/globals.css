@@ -470,3 +470,38 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: oklch(0.45 0 0); border-radius: 10px; }
 * { scrollbar-width: thin; scrollbar-color: oklch(0.45 0 0) transparent; }
+
+/* hero eclipse */
+.eclipse > span {
+  position: absolute;
+  border-radius: 9999px;
+}
+.eclipse-corona {
+  inset: -38%;
+  background: radial-gradient(circle, transparent 36%, rgba(255, 176, 70, 0.9) 39.5%, rgba(245, 90, 30, 0.6) 47%, rgba(224, 25, 43, 0.28) 60%, transparent 72%);
+  filter: blur(3px);
+  animation: eclipse-pulse 5s ease-in-out infinite;
+}
+.eclipse-ring {
+  inset: -16%;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 110, 40, 0.7) 8%, transparent 22%, rgba(255, 150, 60, 0.55) 40%, transparent 55%, rgba(224, 25, 43, 0.7) 72%, transparent 86%, rgba(255, 120, 50, 0.6) 95%, transparent);
+  -webkit-mask: radial-gradient(circle, transparent 45%, #000 49%, #000 60%, transparent 70%);
+  mask: radial-gradient(circle, transparent 45%, #000 49%, #000 60%, transparent 70%);
+  filter: blur(1.5px);
+  animation: eclipse-spin 38s linear infinite;
+}
+.eclipse-disc {
+  inset: 0;
+  background: radial-gradient(circle at 44% 40%, #1c0e09, #040202 70%);
+  box-shadow: 0 0 0 2px rgba(255, 180, 90, 0.95), 0 0 26px 6px rgba(255, 120, 40, 0.65), 0 0 90px 30px rgba(224, 25, 43, 0.35);
+}
+@keyframes eclipse-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+@keyframes eclipse-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-corona, .eclipse-ring { animation: none; }
+}
