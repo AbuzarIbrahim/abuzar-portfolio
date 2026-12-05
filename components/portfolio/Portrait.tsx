@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { StandingHero } from "./Runner"
 
 /**
- * Black & white portrait card. Drop your photo at /public/portrait.jpg.
+ * Black & white portrait card. Photo lives at /public/portrait.png.
  * Until then it falls back to the line-art character standing in his aura.
  */
 export default function Portrait({ className = "", style, alt }: { className?: string; style?: CSSProperties; alt: string }) {
@@ -22,10 +22,10 @@ export default function Portrait({ className = "", style, alt }: { className?: s
         // eslint-disable-next-line @next/next/no-img-element
         <img
           ref={img}
-          src="/portrait.jpg"
+          src="/portrait.png"
           alt={alt}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover grayscale contrast-[1.08]"
+          className="h-full w-full object-cover object-[50%_14%] grayscale contrast-[1.08]"
           draggable={false}
         />
       ) : (
