@@ -1,13 +1,20 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Space_Grotesk, Archivo, JetBrains_Mono } from "next/font/google"
 import { ThemeProvider } from "next-themes"
 import "./globals.css"
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-space",
+})
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  display: "swap",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 })
 
 const jetbrainsMono = JetBrains_Mono({
@@ -17,8 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Abuzar",
-  description: "Exploring the intersection of software engineering, people, and AI.",
+  title: "Abuzar — Software Engineer",
+  description:
+    "Backend-focused full-stack engineer building APIs, multi-tenant SaaS, AI and voice agents, and n8n automations.",
 }
 
 export default function RootLayout({
@@ -27,7 +35,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${archivo.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <link rel="icon" href="/guts.jpeg" type="image/jpeg" />
       </head>
@@ -35,7 +47,7 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          enableSystem={true}
+          enableSystem={false}
           disableTransitionOnChange={true}
           storageKey="portfolio-theme"
         >

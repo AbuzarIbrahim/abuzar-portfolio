@@ -1,0 +1,90 @@
+"use client"
+
+import { ArrowUpRight } from "lucide-react"
+import type { PersonalInfo } from "@/types/data"
+import Portrait from "./Portrait"
+import { Reveal, clamp, useElementProgress } from "./motion"
+
+export default function Hero({ data }: { data: PersonalInfo & { current: PersonalInfo["current"] & { location?: string } } }) {
+  const cardRef = useElementProgress<HTMLDivElement>(
+    (p, _f, el) => {
+      const e = clamp(p)
+      el.style.transform = `rotateY(${(1 - e) * -78}deg) translateY(${(1 - e) * 40}px)`
+      el.style.opacity = String(clamp(e * 1.6))
+    },
+    { start: 1.05, end: 0.35 },
+  )
+
+  return (
+    <section id="about" className="relative flex min-h-[100svh] items-center px-5 py-28 sm:px-10 md:px-16">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1fr_auto_1fr] md:gap-12">
+        <div className="space-y-7">
+          <Reveal>
+            <h2 className="text-5xl font-semibold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+              Hi, I’m
+              <br />
+              {data.name.first}.
+            </h2>
+          </Reveal>
+          <Reveal delay={120}>
+            <p className="max-w-[16rem] text-lg font-medium leading-snug">Backend Engineer &amp; Full-Stack Developer.</p>
+          </Reveal>
+          <Reveal delay={220} className="space-y-1 text-xs text-paper-dim">
+            <div className="mb-2 text-[10px] uppercase tracking-widest text-paper-faint">Currently at</div>
+            <div className="font-semibold text-paper">{data.current.company}</div>
+            <div>{data.current.role}</div>
+            <div>{data.current.location ?? data.status.location}</div>
+            <div className="pt-2 text-paper">+ Freelance · end-to-end projects</div>
+          </Reveal>
+        </div>
+
+        <div className="flex justify-center" style={{ perspective: "1100px" }}>
+          <div ref={cardRef} className="w-[min(72vw,300px)] will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+            <Portrait alt={`Portrait of ${data.name.first} ${data.name.last}`} className="aspect-[4/5] w-full" />
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <Reveal delay={150}>
+            <p className="max-w-xs text-base leading-relaxed text-paper-dim">
+              I build <b className="font-semibold text-paper">backend systems</b> and{" "}
+              <b className="font-semibold text-paper">AI automations</b>: APIs, multi-tenant SaaS, voice agents and n8n
+              workflows that <b className="font-semibold text-lime-text">ship to production</b>. I also freelance, taking client
+              projects <b className="font-semibold text-paper">end to end</b>, and I&apos;ve started building{" "}
+              <b className="font-semibold text-paper">mobile apps</b>.
+            </p>
+          </Reveal>
+          <Reveal delay={250} className="flex flex-wrap gap-2">
+            <a
+              href="#projects"
+              className="group inline-flex items-center gap-2 rounded-md bg-lime px-3.5 py-2 text-xs font-medium text-on-lime transition hover:opacity-90"
+            >
+              Explore projects
+              <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+            {data.resume?.url && (
+              <a
+                href={data.resume.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 rounded-md border border-hair px-3.5 py-2 text-xs font-medium transition hover:border-paper"
+              >
+                Resume
+                <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            )}
+          </Reveal>
+          {data.status.available && (
+            <Reveal delay={330} className="flex items-center gap-2 text-xs text-paper-dim">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
+              </span>
+              {data.status.text}
+            </Reveal>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

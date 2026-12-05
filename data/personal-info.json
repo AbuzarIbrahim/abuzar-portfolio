@@ -4,7 +4,7 @@
     "last": "Ibrahim"
   },
   "title": "Software Engineer / Full-Stack Developer — Backend Engineering & AI Automation",
-  "summary": "Backend-focused full-stack engineer who owns projects end to end, from client requirements to production deployment. Strong in NestJS/TypeScript, multi-tenant SaaS, RBAC, payment gateways, and LLM/voice-AI automation.",
+  "summary": "Backend-focused full-stack engineer who owns projects end to end, from client requirements to production deployment. Strong in NestJS/TypeScript, multi-tenant SaaS, RBAC, payment gateways, and LLM/voice-AI automation. Also freelances (taking client projects end to end, including client handling) and has started building mobile apps with React Native.",
   "status": {
     "available": true,
     "text": "Available for work",
@@ -22,45 +22,161 @@
     ]
   },
   "skills": [
-    "TypeScript", "Node.js", "NestJS", "Next.js", "React.js", "PostgreSQL", "MongoDB", "Redis",
-    "WebSockets", "OpenAI", "Google Gemini", "Twilio", "n8n", "Docker", "CI/CD"
+    "TypeScript",
+    "Node.js",
+    "NestJS",
+    "Next.js",
+    "React.js",
+    "PostgreSQL",
+    "MongoDB",
+    "Redis",
+    "WebSockets",
+    "OpenAI",
+    "Google Gemini",
+    "Twilio",
+    "n8n",
+    "Docker",
+    "CI/CD"
   ],
   "technicalSkills": {
-    "Languages & Backend": ["JavaScript", "TypeScript", "Java", "SQL", "Node.js", "NestJS", "Express.js", "Spring Boot", "Bun"],
-    "Frontend": ["React.js", "Next.js", "HTML5", "CSS3", "Tailwind CSS"],
-    "Databases & ORM": ["PostgreSQL", "MongoDB", "MySQL", "Redis", "TypeORM", "Zod"],
-    "APIs, Auth & Real-time": ["REST APIs", "Webhooks", "Swagger", "Postman", "JWT", "OTP", "RBAC", "OAuth 2.0", "WebSockets", "SSE"],
-    "AI & Automation": ["OpenAI", "Google Gemini", "Vercel AI SDK", "LLM Integration", "Embeddings", "AI Agents", "n8n"],
-    "Voice AI": ["Twilio", "Deepgram", "Retell AI", "Vapi", "Speech-to-Text", "Text-to-Speech"],
-    "DevOps & Deployment": ["Docker", "Jenkins", "GitHub Actions", "Portainer", "CI/CD", "PM2", "Nginx"],
-    "Cloud & Infrastructure": ["AWS EC2", "AWS S3", "MinIO", "Cloudflare", "cPanel", "Hostinger", "Vercel"],
-    "Payments & Tools": ["Razorpay", "Cashfree", "Cloudinary", "Grafana", "Git", "GitHub", "Logging", "Health Checks"]
+    "Languages & Backend": [
+      "JavaScript",
+      "TypeScript",
+      "Java",
+      "SQL",
+      "Node.js",
+      "NestJS",
+      "Express.js",
+      "Spring Boot",
+      "Bun"
+    ],
+    "Frontend": [
+      "React.js",
+      "Next.js",
+      "HTML5",
+      "CSS3",
+      "Tailwind CSS"
+    ],
+    "Databases & ORM": [
+      "PostgreSQL",
+      "MongoDB",
+      "MySQL",
+      "Redis",
+      "TypeORM",
+      "Zod"
+    ],
+    "APIs, Auth & Real-time": [
+      "REST APIs",
+      "Webhooks",
+      "Swagger",
+      "Postman",
+      "JWT",
+      "OTP",
+      "RBAC",
+      "OAuth 2.0",
+      "WebSockets",
+      "SSE"
+    ],
+    "AI & Automation": [
+      "OpenAI",
+      "Google Gemini",
+      "Vercel AI SDK",
+      "LLM Integration",
+      "Embeddings",
+      "AI Agents",
+      "n8n"
+    ],
+    "Voice AI": [
+      "Twilio",
+      "Deepgram",
+      "Retell AI",
+      "Vapi",
+      "Speech-to-Text",
+      "Text-to-Speech"
+    ],
+    "DevOps & Deployment": [
+      "Docker",
+      "Jenkins",
+      "GitHub Actions",
+      "Portainer",
+      "CI/CD",
+      "PM2",
+      "Nginx"
+    ],
+    "Cloud & Infrastructure": [
+      "AWS EC2",
+      "AWS S3",
+      "MinIO",
+      "Cloudflare",
+      "cPanel",
+      "Hostinger",
+      "Vercel"
+    ],
+    "Payments & Tools": [
+      "Razorpay",
+      "Cashfree",
+      "Cloudinary",
+      "Grafana",
+      "Git",
+      "GitHub",
+      "Logging",
+      "Health Checks"
+    ],
+    "Mobile Apps": [
+      "React Native",
+      "Expo",
+      "iOS",
+      "Android"
+    ]
   },
-    "education": [
-      {
-        "institution": "Allenhouse Institute of Technology, Kanpur",
-        "degree": "B.Tech CSE (AI & ML)",
-        "period": "July 2022 – June 2026",
-        "cgpa": "7.0"
-      }
-    ],
-    "achievements": [
-      "Participated in SWAMLCS 24 — Student Workshop on Applications of Mathematics and Logic in CS (Aug 2024)"
-    ],
-    "interests": [
-      "Computer Vision", "NLP", "Model Fine-Tuning", "AI Infrastructure", "SDK Development"
-    ],
-    "softSkills": [
-      "System Design Thinking", "Research-Oriented Mindset", "Strong Communication", "Client Handling", "Multitasking", "Problem Solving", "Team Collaboration", "Work-Driven-Attitude"
-    ],
+  "education": [
+    {
+      "institution": "Allenhouse Institute of Technology, Kanpur",
+      "degree": "B.Tech CSE (AI & ML)",
+      "period": "July 2022 – June 2026",
+      "cgpa": "7.0"
+    }
+  ],
+  "achievements": [
+    "Participated in SWAMLCS 24 — Student Workshop on Applications of Mathematics and Logic in CS (Aug 2024)"
+  ],
+  "interests": [
+    "Computer Vision",
+    "NLP",
+    "Model Fine-Tuning",
+    "AI Infrastructure",
+    "SDK Development"
+  ],
+  "softSkills": [
+    "System Design Thinking",
+    "Research-Oriented Mindset",
+    "Strong Communication",
+    "Client Handling",
+    "Multitasking",
+    "Problem Solving",
+    "Team Collaboration",
+    "Work-Driven-Attitude"
+  ],
   "contact": {
     "email": "abuzaribrahim755@gmail.com"
   },
   "social": [
-    { "name": "GitHub", "handle": "@AbuzarIbrahim", "url": "https://github.com/AbuzarIbrahim" },
-    { "name": "LinkedIn", "handle": "abuzaribrahim", "url": "https://linkedin.com/in/abuzaribrahim" }
+    {
+      "name": "GitHub",
+      "handle": "@AbuzarIbrahim",
+      "url": "https://github.com/AbuzarIbrahim"
+    },
+    {
+      "name": "LinkedIn",
+      "handle": "abuzaribrahim",
+      "url": "https://linkedin.com/in/abuzaribrahim"
+    }
   ],
   "resume": {
     "url": "/Mohd_abuzar_ibrahim_resume.pdf"
+  },
+  "freelance": {
+    "available": true,
+    "text": "Takes freelance projects end to end: discovery call, requirements and scoping, client handling, design, build, deployment, handover and support."
   }
 }
