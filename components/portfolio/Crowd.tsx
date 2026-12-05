@@ -77,7 +77,6 @@ const LABELS = [
   "PROCRASTINATION",
   "LEGACY CODE",
   "SCOPE CREEP",
-  "BURNED OUT",
 ]
 
 /* ---------------------------- crowd art ---------------------------- */
@@ -201,7 +200,7 @@ const CrowdPerson = memo(function CrowdPerson({ p, reg }: { p: Person; reg: (i: 
         </g>
       </g>
       {p.label && (
-        <g className="crowd-label" transform={`translate(${p.x.toFixed(1)} ${(ROW_Y[p.row] - 62 * scale - 10).toFixed(1)}) rotate(${(p.tilt * 2).toFixed(1)})`}>
+        <g className="crowd-label" transform={`translate(${p.x.toFixed(1)} ${(ROW_Y[p.row] - 62 * scale - (p.row === 1 ? 26 : 10)).toFixed(1)}) rotate(${(p.tilt * 2).toFixed(1)})`}>
           <rect x={-(p.label.length * 4.6 + 10)} y={-13} width={p.label.length * 9.2 + 20} height={24} rx={4} fill={RED} stroke={INK} strokeWidth={2} />
           <text y={4.5} textAnchor="middle" fontSize={13} fontWeight={800} letterSpacing={0.6} fill="#ffffff">
             {p.label}
@@ -243,13 +242,13 @@ function buildCrowd(): Person[] {
       })
     }
   }
-  // front row all carry a label, the row behind every other one
+  // front row all carry a label, the row behind one in three
   let n = 0
   for (const row of [2, 1]) {
     people
       .filter((p) => p.row === row)
       .forEach((p, k) => {
-        if (row === 2 || k % 2 === 0) p.label = LABELS[n++ % LABELS.length]
+        if (row === 2 || k % 3 === 1) p.label = LABELS[n++ % LABELS.length]
       })
   }
   return people
