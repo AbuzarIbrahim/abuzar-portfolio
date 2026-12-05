@@ -40,7 +40,7 @@ export default function Experience({ items }: { items: TimelineItem[] }) {
         {/* desktop: wave timeline */}
         <div ref={ref} className={`relative hidden lg:block ${inView ? "is-in" : ""}`}>
           <svg viewBox="0 0 1000 120" className="h-[120px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
-            <path d={d} pathLength={1} className="draw-path" style={{ ["--len" as string]: 1 }} stroke="var(--paper)" strokeOpacity={0.55} strokeWidth={1.2} fill="none" vectorEffect="non-scaling-stroke" />
+            <path d={d} pathLength={1} className="draw-path" style={{ ["--len" as string]: 1.01 }} stroke="var(--paper)" strokeOpacity={0.55} strokeWidth={1.2} fill="none" />
           </svg>
           {pts.map(([x, y], i) => (
             <span
