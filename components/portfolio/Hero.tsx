@@ -44,7 +44,7 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
             <div className="font-semibold text-paper">{data.current.company}</div>
             <div>{data.current.role}</div>
             <div>{data.current.location ?? data.status.location}</div>
-            <div className="pt-2 text-paper">+ Freelance · end-to-end projects</div>
+            <div className="pt-2 text-paper">+ Freelance · idea → deployment, client handling</div>
           </Reveal>
         </div>
 
@@ -57,11 +57,11 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
         <div className="space-y-6">
           <Reveal delay={150}>
             <p className="max-w-xs text-base leading-relaxed text-paper-dim">
-              I build <b className="font-semibold text-paper">backend systems</b> and{" "}
-              <b className="font-semibold text-paper">AI automations</b>: APIs, multi-tenant SaaS, voice agents and n8n
-              workflows that <b className="font-semibold text-lime-text">ship to production</b>. I also freelance, taking client
-              projects <b className="font-semibold text-paper">end to end</b>, and I&apos;ve started building{" "}
-              <b className="font-semibold text-paper">mobile apps</b>.
+              I specialise in <b className="font-semibold text-paper">backend systems</b> and{" "}
+              <b className="font-semibold text-paper">AI automation</b>, and I work{" "}
+              <b className="font-semibold text-paper">full stack</b>: Next.js &amp; React frontends, APIs, databases and
+              mobile apps. I take products from <b className="font-semibold text-lime-text">idea to deployment</b> on my
+              own, and handle the client side too, from the first call to launch and support.
             </p>
           </Reveal>
           <Reveal delay={250} className="flex flex-wrap gap-2">
