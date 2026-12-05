@@ -245,6 +245,13 @@
   transform-origin: 50% 100%;
   animation: bob var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
 }
+.crowd-label {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+[data-fight="1"] .crowd-label {
+  opacity: 1;
+}
 .crowd-head {
   transform-box: fill-box;
   transform-origin: 50% 90%;

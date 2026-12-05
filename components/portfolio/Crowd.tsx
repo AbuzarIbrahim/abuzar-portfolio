@@ -57,7 +57,28 @@ type Person = {
   delay: number
   tilt: number
   will: number // how hard they push back against the aura
+  label?: string // what this one stands for while they attack
 }
+
+// the things every engineer has to fight through
+const LABELS = [
+  "SELF-DOUBT",
+  "BURNOUT",
+  "IMPOSTER SYNDROME",
+  "DEADLINES",
+  "REJECTION",
+  "PROD IS DOWN",
+  "OVERTHINKING",
+  "COMPARISON",
+  "LAYOFFS",
+  "FEAR OF FAILURE",
+  "STRESS",
+  "“NOT GOOD ENOUGH”",
+  "PROCRASTINATION",
+  "LEGACY CODE",
+  "SCOPE CREEP",
+  "BURNED OUT",
+]
 
 /* ---------------------------- crowd art ---------------------------- */
 
@@ -179,6 +200,14 @@ const CrowdPerson = memo(function CrowdPerson({ p, reg }: { p: Person; reg: (i: 
           </g>
         </g>
       </g>
+      {p.label && (
+        <g className="crowd-label" transform={`translate(${p.x.toFixed(1)} ${(ROW_Y[p.row] - 62 * scale - 10).toFixed(1)}) rotate(${(p.tilt * 2).toFixed(1)})`}>
+          <rect x={-(p.label.length * 4.6 + 10)} y={-13} width={p.label.length * 9.2 + 20} height={24} rx={4} fill={RED} stroke={INK} strokeWidth={2} />
+          <text y={4.5} textAnchor="middle" fontSize={13} fontWeight={800} letterSpacing={0.6} fill="#ffffff">
+            {p.label}
+          </text>
+        </g>
+      )}
     </g>
   )
 })
@@ -213,6 +242,15 @@ function buildCrowd(): Person[] {
         will: 0.8 + r() * 0.55 + row * 0.08,
       })
     }
+  }
+  // front row all carry a label, the row behind every other one
+  let n = 0
+  for (const row of [2, 1]) {
+    people
+      .filter((p) => p.row === row)
+      .forEach((p, k) => {
+        if (row === 2 || k % 2 === 0) p.label = LABELS[n++ % LABELS.length]
+      })
   }
   return people
 }
@@ -518,13 +556,19 @@ export default function Crowd({ name }: { name: string }) {
       if (t < T_LAND) {
         ph.dx = ph.dy = ph.rot = 0
       } else if (t < T_FIRE) {
-        // flinch at the impact, then brace while he winds up
+        // flinch at the impact... then they all charge in at him from both sides
         const u = (t - T_LAND) / 0.6
-        const fl = u < 1 ? Math.sin(Math.PI * u) * (1 - dist * 0.7) : 0
-        const c = clamp((t - T_WIND) / (T_FIRE - T_WIND))
-        ph.dx = s * (16 * fl + 9 * c)
-        ph.dy = -9 * fl
-        ph.rot = s * 7 * fl - s * 7 * c + (c > 0 ? Math.sin(t * 22 + i) * c * 1.5 : 0)
+        if (u < 1) {
+          const fl = Math.sin(Math.PI * u) * (1 - dist * 0.7)
+          ph.dx = s * 16 * fl
+          ph.dy = -9 * fl
+          ph.rot = s * 7 * fl
+        } else {
+          ph.dx -= s * (95 + 40 * p.will) * dt
+          if (s * (p.x + ph.dx - CX) < 120) ph.dx = s * 120 - (p.x - CX)
+          ph.dy = -Math.abs(Math.sin(t * 11 + i * 1.3)) * 7
+          ph.rot = -s * 9 + Math.sin(t * 11 + i) * 2
+        }
         ph.mode = 0
       } else if (S.calmAt === Infinity || ph.mode === 1 || ph.mode === 2) {
         if (ph.mode === 0) ph.mode = 1
@@ -540,7 +584,7 @@ export default function Crowd({ name }: { name: string }) {
           let pressure = (F * near) / p.will
           if (ts > STORM_MAX) pressure = 9
           // lean into it and keep stepping forward... until they can't
-          const push = 36 * (1.25 - pressure)
+          const push = (pressure < 1.25 ? 70 : 36) * (1.25 - pressure)
           ph.dx -= s * push * dt
           const minGap = 120
           if (s * (p.x + ph.dx - CX) < minGap) ph.dx = s * minGap - (p.x - CX)
@@ -595,6 +639,10 @@ export default function Crowd({ name }: { name: string }) {
       S.done = true
       setDone(true)
     }
+
+    // labels only while they're fighting him
+    const fight = t >= T_LAND + 0.2 && S.exitAt === Infinity ? "1" : "0"
+    if (wrap.current.dataset.fight !== fight) wrap.current.dataset.fight = fight
 
     /* ---- camera shake, flash, name ---- */
     let amp = 0
