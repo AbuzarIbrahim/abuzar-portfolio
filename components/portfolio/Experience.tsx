@@ -38,7 +38,7 @@ export default function Experience({ items }: { items: TimelineItem[] }) {
         </div>
 
         {/* desktop: wave timeline */}
-        <div ref={ref} className={`relative hidden md:block ${inView ? "is-in" : ""}`}>
+        <div ref={ref} className={`relative hidden lg:block ${inView ? "is-in" : ""}`}>
           <svg viewBox="0 0 1000 120" className="h-[120px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
             <path d={d} pathLength={1} className="draw-path" style={{ ["--len" as string]: 1 }} stroke="var(--paper)" strokeOpacity={0.55} strokeWidth={1.2} fill="none" vectorEffect="non-scaling-stroke" />
           </svg>
@@ -68,7 +68,7 @@ export default function Experience({ items }: { items: TimelineItem[] }) {
         </div>
 
         {/* mobile: vertical rail */}
-        <div className="relative space-y-10 border-l border-hair pl-6 md:hidden">
+        <div className="relative space-y-10 border-l border-hair pl-6 lg:hidden">
           {items.map((it, i) => (
             <Reveal key={it.title} delay={i * 80} className="relative">
               <span className={`absolute -left-[31px] top-1 h-3 w-3 rounded-full border border-paper ${i === 0 ? "border-lime bg-lime" : "bg-ink"}`} />

@@ -2,47 +2,72 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowUp, MessageCircle, X } from "lucide-react"
+import { isTutorialRequest, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
 import type { Projects, WorkExperience } from "@/types/data"
 
 type Info = {
   name: { first: string; last: string }
-  summary?: string
   status: { available: boolean; text: string; location: string }
   current: { role: string; company: string; period: string; location?: string }
   technicalSkills?: Record<string, string[]>
-  education?: { institution: string; degree: string; period: string; cgpa?: string }[]
+  education?: { institution: string; degree: string; period: string }[]
   contact: { email: string }
   resume?: { url: string }
-  freelance?: { available: boolean; text: string }
 }
 
 type Msg = { role: "user" | "ai"; text: string }
 
-const SUGGESTIONS = ["What does he build?", "Can I hire him for a freelance project?", "Does he build mobile apps?", "Tell me about Rank Pilot AI"]
+const SUGGESTIONS = ["I have a project in mind", "Can you build a mobile app?", "Show me recent work"]
+const PROJECT_QUESTION = "What should the first version do?"
+const CONTACT_HANDOFF = "Let's discuss the scope."
+const opening = (name: string) => `${name} is a software engineer. What would you like to build?`
+const projectLink = (project: Projects["projects"][number]) => project.liveUrl ? `\n${project.liveUrl}` : ""
+
+const RELATED_WORK: [RegExp, string, string][] = [
+  [/\b(?:voice|calling|phone agent)\b/, "AI Voice Calling Agent", "voice calls and automation"],
+  [/\b(?:whatsapp|n8n)\b/, "WhatsApp & n8n Automation", "messaging and automated workflows"],
+  [/\b(?:recruiting|recruitment|screening|recruiters|interviews?)\b/, "TAM AI", "candidate matching and interview scheduling"],
+  [/\b(?:bookings?|appointments?|scheduling|reminders?|case management)\b/, "eAdvocate Diary", "scheduling and reminders"],
+  [/\b(?:payments?|payouts?|checkout|razorpay|e-?commerce)\b/, "Suvidha EMI", "payments and payouts"],
+  [/\b(?:chat|matchmaking|websockets)\b/, "Mehram Match", "real-time messaging"],
+  [/\b(?:saas|multi-tenant|agencies|seo|google business)\b/, "Rank Pilot AI", "multi-tenant software and AI features"],
+  [/\b(?:ocr|document extraction)\b/, "Data Extraction", "extracting data from documents"],
+]
 
 function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
   const first = info.name.first
+  const projectNames = projects.projects.map((project) => project.title)
   const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w))
   const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`)
 
-  return (raw: string): string => {
+  return (raw: string, awaitingScope: boolean, previousTopic?: string): string => {
     const q = raw.toLowerCase()
 
-    const proj = projects.projects.find((p) => {
-      const t = p.title.toLowerCase()
-      const head = t.split(" ")[0]
-      return q.includes(t) || (head.length > 3 && new RegExp(`\\b${head}\\b`).test(q))
-    })
+    if (isTutorialRequest(raw, projectNames)) return PORTFOLIO_REDIRECT
+
+    if (/^(?:hi|hey|hello|good (?:morning|afternoon|evening))[!?.\s]*$/.test(q)) return opening(first)
+
+    const wantsExamples = /\b(?:examples?|links?|recent work|(?:show|see)\b.*\b(?:work|projects?|built))\b/.test(q)
+    const relevant = RELATED_WORK.find(([pattern]) => pattern.test(q))
+      ?? (wantsExamples ? RELATED_WORK.find(([pattern]) => pattern.test(previousTopic?.toLowerCase() ?? "")) : undefined)
+    const related = relevant && projects.projects.find((p) => p.title === relevant[1])
+    const example = related && relevant ? `${related.title} shows ${relevant[2]}.${projectLink(related)}` : ""
+    const proj = projects.projects.find((p) => q.includes(p.title.toLowerCase()))
+      ?? (wantsExamples ? projects.projects.find((p) => previousTopic?.toLowerCase().includes(p.title.toLowerCase())) : undefined)
     if (proj) {
-      return `${proj.title} (${proj.year}, ${proj.status}). ${proj.description}\n\nThe hard part: ${proj.challenge}\n\nWhat ${first} did: ${proj.solution}${proj.liveUrl ? `\n\nLive at ${proj.liveUrl}` : ""}`
+      return `${proj.title}\n${proj.description.split(/(?<=\.)\s/, 1)[0]}${projectLink(proj)}`
     }
 
-    if (has(q, "hi", "hello", "hey") && q.length < 12) {
-      return `Hey! I'm ${first}'s portfolio assistant. Ask me about his projects, stack, experience or how to reach him.`
+    if (wantsExamples) {
+      return example || projects.projects.filter((p) => p.liveUrl).slice(0, 2).map((p) => `${p.title}${projectLink(p)}`).join("\n\n")
     }
 
-    if (has(q, "freelance", "freelancing", "client", "end to end", "end-to-end", "my project", "build my", "budget", "quote")) {
-      return `Yes. ${info.freelance?.text ?? `${first} takes freelance projects end to end.`} He handles the client side himself: requirements, timelines, updates and handover. Email ${info.contact.email} or use the "Let's talk" form with a short brief.`
+    if (awaitingScope) {
+      return `${CONTACT_HANDOFF} Send your brief to ${info.contact.email} and ${first} can follow up.${example ? `\n\n${example}` : ""}`
+    }
+
+    if (/\b(?:i (?:want|need|would like) (?:to )?(?:build|develop|make|create|an?|a new)|build (?:me|us|my|an?|the)|can (?:you|u|he) (?:build|develop|make|create|help)|project in mind|freelance|quote|app for|platform for)\b/.test(q)) {
+      return `We can help build that. ${PROJECT_QUESTION}${example ? `\n\n${example}` : ""}`
     }
 
     if (has(q, "mobile", "app development", "android", "ios", "react native", "expo", "play store", "app store")) {
@@ -55,9 +80,11 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
 
     if (has(q, "resume", "cv")) return `You can grab the resume here: ${info.resume?.url ?? "(not linked)"}.`
 
-    if (has(q, "education", "college", "degree", "study", "b.tech", "university")) {
-      const e = info.education?.[0]
-      return e ? `${e.degree} at ${e.institution} (${e.period})${e.cgpa ? `, CGPA ${e.cgpa}` : ""}.` : "Education details aren't listed here."
+    if (has(q, "education", "school", "college", "degree", "study", "b.tech", "university")) {
+      const education = info.education ?? []
+      return education.length
+        ? education.map((entry) => `${entry.degree} at ${entry.institution} (${entry.period}).`).join("\n")
+        : "Education details aren't listed here."
     }
 
     if (has(q, "where", "location", "based", "city")) {
@@ -90,7 +117,8 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
             : p.tech.some((t) => t.toLowerCase().includes(tag.toLowerCase())) || p.description.toLowerCase().includes(tag.toLowerCase()),
         )
         if (hits.length) {
-          return `Yes. ${tag === "AI" ? "AI" : tag} shows up in ${list(hits.map((h) => h.title))}. For example, ${hits[0].title}: ${hits[0].description}`
+          const project = hits.find((p) => p.liveUrl) ?? hits[0]
+          return `${first} used ${tag} on ${project.title}.${projectLink(project)}`
         }
       }
     }
@@ -104,14 +132,14 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
     }
 
     if (has(q, "project", "build", "built", "made", "portfolio", "what does", "what do")) {
-      return `${first} builds production backends and AI automation. Highlights: ${list(projects.projects.slice(0, 5).map((p) => p.title))}. Ask about any of them by name.`
+      return `${first} builds web and mobile apps, backends, and AI automations. What would you like to build?`
     }
 
     if (has(q, "who", "about", "yourself", first.toLowerCase())) {
-      return info.summary ?? `${first} is a backend-focused full-stack engineer.`
+      return opening(first)
     }
 
-    return `I only know what's on this portfolio, so I couldn't find that. Try asking about a project (e.g. "Suvidha EMI"), his stack, experience, or availability.`
+    return PORTFOLIO_REDIRECT
   }
 }
 
@@ -123,6 +151,9 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
   const brain = useRef(makeBrain(info, projects, work))
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const publicLinks = new Map(projects.projects.flatMap((project) =>
+    project.liveUrl?.startsWith("https://") ? [[project.liveUrl.replace(/\/$/, ""), project.liveUrl] as const] : [],
+  ))
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 250)
@@ -142,7 +173,11 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
     setMsgs((m) => [...m, { role: "user", text: t }])
     setTyping(true)
     const history = [...msgs, { role: "user" as const, text: t }]
-    const started = Date.now()
+    const scopeReply = msgs.findLast((message) =>
+      message.role === "ai" && (message.text.includes(PROJECT_QUESTION) || message.text.startsWith(CONTACT_HANDOFF)),
+    )
+    const awaitingScope = scopeReply?.text.includes(PROJECT_QUESTION) ?? false
+    const previousTopic = msgs.at(-2)?.text
     fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -150,24 +185,9 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
     })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { text?: string }) => d.text || Promise.reject())
-      .catch(() => brain.current(t)) // no key / offline: answer locally
-      .then((answer: string) => setTimeout(() => type(answer), Math.max(0, 550 - (Date.now() - started))))
-  }
-
-  const type = (answer: string) => {
-    setTyping(false)
-    setMsgs((m) => [...m, { role: "ai", text: "" }])
-    let i = 0
-    const step = Math.max(2, Math.round(answer.length / 70))
-    const id = setInterval(() => {
-      i += step
-      setMsgs((m) => {
-        const c = [...m]
-        c[c.length - 1] = { role: "ai", text: answer.slice(0, i) }
-        return c
-      })
-      if (i >= answer.length) clearInterval(id)
-    }, 18)
+      .catch(() => brain.current(t, awaitingScope, previousTopic))
+      .then((answer: string) => setMsgs((m) => [...m, { role: "ai", text: answer }]))
+      .finally(() => setTyping(false))
   }
 
   const submit = (e: FormEvent) => {
@@ -204,7 +224,6 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
           <span className="grid h-7 w-7 place-items-center rounded-full bg-lime text-xs font-bold text-on-lime">{info.name.first[0]}</span>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold">{info.name.first}’s AI Assistant</div>
-            <div className="text-[10px] text-white/45">Projects, skills &amp; experience</div>
           </div>
           <button onClick={() => setOpen(false)} className="grid h-7 w-7 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white" aria-label="Close assistant">
             <X className="h-4 w-4" />
@@ -215,9 +234,7 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
           {msgs.length === 0 ? (
             <div className="flex h-full flex-col justify-center">
               <div className="text-2xl font-medium leading-tight tracking-tight">
-                Get to know
-                <br />
-                {info.name.first}’s work.
+                {opening(info.name.first)}
               </div>
               <div className="mt-5 flex flex-wrap gap-1.5">
                 {SUGGESTIONS.map((s) => (
@@ -236,7 +253,19 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
               ) : (
                 <div key={i}>
                   <div className="mb-1 text-[9px] uppercase tracking-wider text-white/35">{info.name.first}’s assistant</div>
-                  <div className="whitespace-pre-line text-white/85">{m.text}</div>
+                  <div className="whitespace-pre-line break-words text-white/85">
+                    {m.text.split(/(https?:\/\/[^\s<>()[\]]+)/g).map((part, index) => {
+                      if (index % 2 === 0) return part
+                      const url = part.replace(/[.,!?;:]+$/, "")
+                      const href = publicLinks.get(url.replace(/\/$/, ""))
+                      return href ? (
+                        <span key={index}>
+                          <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{url}</a>
+                          {part.slice(url.length)}
+                        </span>
+                      ) : part
+                    })}
+                  </div>
                 </div>
               ),
             )
@@ -256,14 +285,13 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={`Ask about ${info.name.first}…`}
+              placeholder="Tell me about your project…"
               className="flex-1 bg-transparent py-1 text-xs text-white outline-none placeholder:text-white/35"
             />
             <button type="submit" disabled={!input.trim() || typing} className="grid h-6 w-6 place-items-center rounded-full bg-lime text-on-lime transition disabled:opacity-30" aria-label="Send">
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="mt-1.5 text-center text-[9px] text-white/30">Answers come from this portfolio’s data. Confirm details with {info.name.first}.</div>
         </form>
       </div>
     </>

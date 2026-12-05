@@ -133,8 +133,17 @@
     {
       "institution": "Allenhouse Institute of Technology, Kanpur",
       "degree": "B.Tech CSE (AI & ML)",
-      "period": "July 2022 – June 2026",
-      "cgpa": "7.0"
+      "period": "July 2022 – June 2026"
+    },
+    {
+      "institution": "Super International School, Unnao",
+      "degree": "Senior Secondary School",
+      "period": "Classes 11–12"
+    },
+    {
+      "institution": "St. Joseph Sr. Sec. School, Jajmau Defence, Kanpur",
+      "degree": "Schooling",
+      "period": "Through Class 10"
     }
   ],
   "achievements": [

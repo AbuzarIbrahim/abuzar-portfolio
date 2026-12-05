@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { WORLDS } from "./Worlds"
-import { Aura, Figure, blendPose, idlePose, runPose, tuckPose, type Pose } from "./Runner"
+import { Aura, Figure, Greatsword, blendPose, handOf, idlePose, runPose, swordGuardAt, tuckPose, type Pose } from "./Runner"
 import { clamp, lerp, useFrame } from "./motion"
 
 type Geo = {
@@ -231,7 +231,7 @@ function handstandPose(t: number): Pose {
     ],
     arms: [
       { a: Math.PI - 0.04, b: 0 },
-      { a: Math.PI + 0.04, b: 0 },
+      { a: Math.PI + 0.45, b: -0.2 },
     ],
   }
 }
@@ -382,6 +382,8 @@ function RunnerSprite({
   })
 
   const size = 180 * geo.cs
+  // Counter the handstand rotation so the sword stays pointed away from the floor.
+  const swordAngle = -128 - s.hand * 180
   return (
     <div
       className="pointer-events-none absolute z-10"
@@ -401,6 +403,7 @@ function RunnerSprite({
             <Aura on={s.aura} />
           </g>
           <g transform={`rotate(${s.rot} 0 -52) rotate(${(s.hand * 180).toFixed(2)} 0 ${HAND_PIVOT})`}>
+            <Greatsword at={swordGuardAt(handOf(s.pose, 1), swordAngle)} angle={swordAngle} />
             <Figure pose={s.pose} />
           </g>
         </g>

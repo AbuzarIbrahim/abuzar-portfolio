@@ -50,7 +50,8 @@ function blob(pts: Pt[], k = 1) {
   return d + "Z"
 }
 
-const OUT = "var(--runner-line)"
+const OUT = "#121212"
+const CLOTH_OUT = "var(--runner-cloth-line, #121212)"
 const CLOTH = "#0d0d0d"
 const SKIN = "#efe3d3"
 const SHOE = "#f7f7f5"
@@ -58,7 +59,28 @@ export const LIME = "#E0192B"
 const SW = 1.6
 
 function Part({ d, fill, sw = SW }: { d: string; fill: string; sw?: number }) {
-  return <path d={d} fill={fill} stroke={OUT} strokeWidth={sw} strokeLinejoin="round" />
+  return <path d={d} fill={fill} stroke={fill === CLOTH ? CLOTH_OUT : OUT} strokeWidth={sw} strokeLinejoin="round" />
+}
+
+function Arm({ shoulder, elbow, hand }: { shoulder: Pt; elbow: Pt; hand: Pt }) {
+  return (
+    <g>
+      <Part d={limb(shoulder, elbow, 4.4, 5, 3.6)} fill={SKIN} />
+      <Part d={limb(shoulder, mixP(shoulder, elbow, 0.55), 5.8, 5.6, 5)} fill={CLOTH} />
+      <Part d={limb(elbow, hand, 3.7, 4, 3)} fill={SKIN} />
+      <circle cx={hand[0]} cy={hand[1]} r={3.7} fill={SKIN} stroke={OUT} strokeWidth={SW} />
+    </g>
+  )
+}
+
+function Leg({ hip, knee, ankle, heel, toe }: { hip: Pt; knee: Pt; ankle: Pt; heel: Pt; toe: Pt }) {
+  return (
+    <g>
+      <Part d={limb(hip, knee, 6.4, 6.8, 4.8)} fill={CLOTH} />
+      <Part d={limb(knee, ankle, 4.8, 5, 3.3)} fill={CLOTH} />
+      <Part d={limb(heel, toe, 3.6, 3.8, 3)} fill={SHOE} />
+    </g>
+  )
 }
 
 /* ================================================================== */
@@ -144,26 +166,12 @@ function SideLeg({ hip, l }: { hip: Pt; l: Limb }) {
   const ankle = add(knee, SHIN, shinA)
   const heel = add(ankle, 2.5, shinA - Math.PI / 2)
   const toe = add(ankle, 8.5, shinA + Math.PI / 2 - 0.12)
-  return (
-    <g>
-      <Part d={limb(hip, knee, 6.4, 6.8, 4.8)} fill={CLOTH} />
-      <Part d={limb(knee, ankle, 4.8, 5, 3.3)} fill={CLOTH} />
-      <Part d={limb(heel, toe, 3.6, 3.8, 3)} fill={SHOE} />
-    </g>
-  )
+  return <Leg hip={hip} knee={knee} ankle={ankle} heel={heel} toe={toe} />
 }
 
-function SideArm({ sh, l }: { sh: Pt; l: Limb }) {
-  const elbow = add(sh, UPPER, l.a)
-  const hand = add(elbow, FORE, l.a + l.b)
-  return (
-    <g>
-      <Part d={limb(sh, elbow, 4.4, 5, 3.6)} fill={SKIN} />
-      <Part d={limb(sh, mixP(sh, elbow, 0.55), 5.8, 5.6, 5)} fill={CLOTH} />
-      <Part d={limb(elbow, hand, 3.7, 4, 3)} fill={SKIN} />
-      <circle cx={hand[0]} cy={hand[1]} r={3.7} fill={SKIN} stroke={OUT} strokeWidth={SW} />
-    </g>
-  )
+function armJoints(shoulder: Pt, l: Limb) {
+  const elbow = add(shoulder, UPPER, l.a)
+  return { shoulder, elbow, hand: add(elbow, FORE, l.a + l.b) }
 }
 
 // chiselled profile: strong brow, straight nose, defined lips, square chin, sharp jaw angle
@@ -196,6 +204,10 @@ export function shoulderOf(pose: Pose): Pt {
   const u: Pt = [Math.sin(pose.lean), -Math.cos(pose.lean)]
   const fw: Pt = [Math.cos(pose.lean), Math.sin(pose.lean)]
   return plus(plus(hip, mul(u, TORSO * 0.9)), mul(fw, -0.6))
+}
+
+export function handOf(pose: Pose, arm: 0 | 1): Pt {
+  return armJoints(shoulderOf(pose), pose.arms[arm]).hand
 }
 
 /** Two-bone IK: arm angles that put the hand on `target` (elbow bends downward). */
@@ -234,9 +246,13 @@ export function Greatsword({ at, angle, glow = 0, line = "#121212", tint = LIME 
   )
 }
 
+export function swordGuardAt(hand: Pt, angle: number): Pt {
+  const radians = (angle * Math.PI) / 180
+  return [hand[0] + 3 * Math.cos(radians), hand[1] + 3 * Math.sin(radians)]
+}
+
 export function Figure({ pose }: { pose: Pose }) {
   const hip: Pt = [0, -(THIGH + SHIN + 3.5) + pose.hipDY]
-  const up = Math.PI - pose.lean
   const u: Pt = [Math.sin(pose.lean), -Math.cos(pose.lean)]
   const fw: Pt = [Math.cos(pose.lean), Math.sin(pose.lean)]
   const T = (t: number, o: number): Pt => plus(plus(hip, mul(u, TORSO * t)), mul(fw, o))
@@ -262,7 +278,7 @@ export function Figure({ pose }: { pose: Pose }) {
   return (
     <g>
       <g opacity={0.9}>
-        <SideArm sh={shoulder} l={pose.arms[1]} />
+        <Arm {...armJoints(shoulder, pose.arms[1])} />
         <SideLeg hip={hip} l={pose.legs[1]} />
       </g>
       <Part d={limb(T(0.94, 0), headC, 4.2, 4.4, 4)} fill={SKIN} />
@@ -289,8 +305,8 @@ export function Figure({ pose }: { pose: Pose }) {
         <path d="M4.7 -0.4 L-0.4 0.6" stroke={CLOTH} strokeWidth={1} strokeLinecap="round" />
         <path d="M8.4 6.4 L10.3 6.2" stroke={CLOTH} strokeWidth={1.1} strokeLinecap="round" />
       </g>
-      <circle cx={shoulder[0]} cy={shoulder[1]} r={5.4} fill={CLOTH} stroke={OUT} strokeWidth={SW} />
-      <SideArm sh={shoulder} l={pose.arms[0]} />
+      <circle cx={shoulder[0]} cy={shoulder[1]} r={5.4} fill={CLOTH} stroke={CLOTH_OUT} strokeWidth={SW} />
+      <Arm {...armJoints(shoulder, pose.arms[0])} />
     </g>
   )
 }
@@ -374,7 +390,7 @@ export type FPose = {
 export const FRONT: Record<"fall" | "land" | "stand" | "charge" | "burst" | "proud", FPose> = {
   fall: {
     P: [0, -52], N: [0, -84], H: [0, -98], tilt: 0,
-    lE: [-15, -100], lW: [-3, -117], rE: [15, -100], rW: [3, -117],
+    lE: [-15, -100], lW: [1, -111], rE: [15, -100], rW: [3, -117],
     lK: [-15, -36], lF: [-13, -16], rK: [13, -40], rF: [11, -20],
     mouth: 0.2, brow: 0.6, eyes: 1,
   },
@@ -404,7 +420,7 @@ export const FRONT: Record<"fall" | "land" | "stand" | "charge" | "burst" | "pro
   },
   proud: {
     P: [0, -51], N: [0, -83], H: [0, -97], tilt: -3,
-    lE: [-21, -63], lW: [9, -65], rE: [21, -61], rW: [-9, -67],
+    lE: [-15, -65], lW: [-12, -50], rE: [16, -65], rW: [22, -53],
     lK: [-11, -26], lF: [-14, 0], rK: [11, -26], rF: [14, 0],
     mouth: 0, brow: 0.4, eyes: 1,
   },
@@ -441,71 +457,54 @@ const FACE = blob([
 // short, close-cropped tousled hair: small messy tufts, short fringe
 const HAIR = "M-9.2 -4.6 C-10 -7 -10.4 -9.6 -10 -11.4 L-11 -12.4 L-9.6 -13.4 L-9.8 -15 L-8 -15.2 L-7.4 -16.6 L-5.4 -16.2 L-4 -17.6 L-2 -16.6 L0 -17.8 L2 -16.6 L4 -17.6 L5.4 -16.2 L7.4 -16.6 L8 -15.2 L9.8 -15 L9.6 -13.4 L11 -12.4 L10 -11.4 C10.4 -9.6 10 -7 9.2 -4.6 L8.6 -6.8 L7.4 -7.8 L6.6 -6.6 L5.4 -8.8 L4.2 -7.4 L3 -9.4 L1.4 -7.8 L0 -9.6 L-1.4 -7.8 L-3 -9.4 L-4.2 -7.4 L-5.4 -8.8 L-6.6 -6.6 L-7.4 -7.8 L-8.6 -6.8 Z"
 
-function FrontArm({ S, E, W }: { S: Pt; E: Pt; W: Pt }) {
-  const k = norm(sub(W, E))
+function FrontLeg({ hip, knee, foot, side }: { hip: Pt; knee: Pt; foot: Pt; side: -1 | 1 }) {
   return (
-    <g>
-      <Part d={limb(S, E, 4.2, 4.8, 3.6)} fill={SKIN} />
-      <Part d={limb(S, mixP(S, E, 0.55), 6, 5.8, 5.2)} fill={CLOTH} />
-      <circle cx={S[0]} cy={S[1]} r={4.6} fill={CLOTH} />
-      <Part d={limb(E, W, 3.6, 3.9, 3)} fill={SKIN} />
-      <circle cx={W[0]} cy={W[1]} r={3.7} fill={SKIN} stroke={OUT} strokeWidth={SW} />
-      <path
-        d={`M${P(plus(W, [-k[1] * 3, k[0] * 3]))} L${P(plus(W, [k[1] * 3, -k[0] * 3]))}`}
-        stroke={OUT}
-        strokeWidth={0.9}
-        opacity={0.7}
-      />
-    </g>
+    <Leg
+      hip={hip}
+      knee={knee}
+      ankle={foot}
+      heel={plus(foot, [-2.5 * side, 0])}
+      toe={plus(foot, [4.5 * side, 1])}
+    />
   )
 }
 
-function FrontLeg({ H, K, F }: { H: Pt; K: Pt; F: Pt }) {
-  return (
-    <g>
-      <Part d={limb(H, K, 6.4, 6.6, 5)} fill={CLOTH} />
-      <Part d={limb(K, F, 5, 4.8, 3.8)} fill={CLOTH} />
-      <ellipse cx={F[0]} cy={F[1] + 0.5} rx={6.4} ry={3.6} fill={SHOE} stroke={OUT} strokeWidth={SW} />
-    </g>
-  )
-}
-
-/** The hero, facing the viewer. `power` morphs the hair and brightens it. */
-export function FrontFigure({ pose: p, power = 0 }: { pose: FPose; power?: number }) {
+/** The hero, facing the viewer. */
+export function FrontFigure({ pose: p }: { pose: FPose }) {
   const u = norm(sub(p.N, p.P)) // up the spine
   const r: Pt = [-u[1], u[0]] // to the viewer's right
   const L = Math.hypot(p.N[0] - p.P[0], p.N[1] - p.P[1])
   const at = (t: number, o: number): Pt => plus(plus(p.P, mul(u, L * t)), mul(r, o))
-  const Sl = plus(plus(p.N, mul(u, -3)), mul(r, -14.5))
-  const Sr = plus(plus(p.N, mul(u, -3)), mul(r, 14.5))
-  const Hl = at(0, -7)
-  const Hr = at(0, 7)
+  const Sl = plus(plus(p.N, mul(u, -3)), mul(r, -10.5))
+  const Sr = plus(plus(p.N, mul(u, -3)), mul(r, 10.5))
+  const Hl = at(0, -5.5)
+  const Hr = at(0, 5.5)
 
   const torso = blob([
-    at(1.02, -6.5),
+    at(1.02, -4.5),
     plus(Sl, plus(mul(u, 2), mul(r, -1))),
-    at(0.62, -13.4),
-    at(0.27, -10),
-    at(-0.05, -10.6),
-    at(-0.05, 10.6),
-    at(0.27, 10),
-    at(0.62, 13.4),
+    at(0.62, -10.3),
+    at(0.27, -7.5),
+    at(-0.05, -8.2),
+    at(-0.05, 8.2),
+    at(0.27, 7.5),
+    at(0.62, 10.3),
     plus(Sr, plus(mul(u, 2), mul(r, 1))),
-    at(1.02, 6.5),
+    at(1.02, 4.5),
   ])
   const b = p.brow * 1.6
 
   return (
     <g>
-      <FrontLeg H={Hl} K={p.lK} F={p.lF} />
-      <FrontLeg H={Hr} K={p.rK} F={p.rF} />
-      <Part d={limb(p.N, p.H, 5.6, 5.8, 5.4)} fill={SKIN} />
+      <FrontLeg hip={Hl} knee={p.lK} foot={p.lF} side={-1} />
+      <FrontLeg hip={Hr} knee={p.rK} foot={p.rF} side={1} />
+      <Part d={limb(p.N, p.H, 4.2, 4.4, 4)} fill={SKIN} />
       <Part d={torso} fill={CLOTH} />
       {/* crew neck + a couple of folds */}
       <path d={`M${P(at(1.0, -4.6))} Q${P(at(0.9, 0))} ${P(at(1.0, 4.6))}`} stroke="rgba(255,255,255,0.4)" strokeWidth={0.9} fill="none" />
       <g stroke="rgba(255,255,255,0.18)" strokeWidth={0.8} fill="none">
-        <path d={`M${P(at(0.55, -9))} Q${P(at(0.4, -5))} ${P(at(0.3, -6.5))}`} />
-        <path d={`M${P(at(0.5, 8.5))} Q${P(at(0.35, 5))} ${P(at(0.2, 7))}`} />
+        <path d={`M${P(at(0.55, -7.5))} Q${P(at(0.4, -4.5))} ${P(at(0.3, -5.5))}`} />
+        <path d={`M${P(at(0.5, 7.3))} Q${P(at(0.35, 4.5))} ${P(at(0.2, 5.8))}`} />
       </g>
       <g transform={`translate(${f(p.H[0])} ${f(p.H[1])}) rotate(${f(p.tilt)})`}>
         <circle cx={-9.7} cy={1} r={2.7} fill={SKIN} stroke={OUT} strokeWidth={1.3} />
@@ -562,8 +561,8 @@ export function FrontFigure({ pose: p, power = 0 }: { pose: FPose; power?: numbe
           <path d="M4 -15 C5.4 -13 6.4 -11.4 6.8 -9.6" />
         </g>
       </g>
-      <FrontArm S={Sl} E={p.lE} W={p.lW} />
-      <FrontArm S={Sr} E={p.rE} W={p.rW} />
+      <Arm shoulder={Sl} elbow={p.lE} hand={p.lW} />
+      <Arm shoulder={Sr} elbow={p.rE} hand={p.rW} />
     </g>
   )
 }
@@ -571,9 +570,10 @@ export function FrontFigure({ pose: p, power = 0 }: { pose: FPose; power?: numbe
 /** Static hero in a calm proud pose (used as the portrait placeholder). */
 export function StandingHero({ aura = 1, className = "" }: { aura?: number; className?: string }) {
   return (
-    <svg viewBox="-60 -140 120 150" className={className} aria-hidden>
+    <svg viewBox="-46 -158 106 168" className={className} aria-hidden>
       <Aura on={aura} />
-      <FrontFigure pose={FRONT.proud} power={0} />
+      <Greatsword at={swordGuardAt(FRONT.proud.rW, -78)} angle={-78} />
+      <FrontFigure pose={FRONT.proud} />
     </svg>
   )
 }

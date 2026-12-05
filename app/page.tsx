@@ -38,7 +38,6 @@ const columns: StackColumn[] = [
   },
 ]
 
-const edu = info.education[0]
 const timeline: TimelineItem[] = [
   {
     badge: "Current role",
@@ -67,13 +66,12 @@ const timeline: TimelineItem[] = [
     org: work.experiences[1].company,
     text: work.experiences[1].description,
   },
-  {
-    badge: "Foundations",
-    period: edu.period,
-    title: edu.degree,
-    org: edu.institution,
-    meta: `CGPA ${edu.cgpa}`,
-  },
+  ...info.education.map((education, index) => ({
+    badge: index === 0 ? "Foundations" : undefined,
+    period: education.period,
+    title: education.degree,
+    org: education.institution,
+  })),
 ]
 
 export default function Home() {

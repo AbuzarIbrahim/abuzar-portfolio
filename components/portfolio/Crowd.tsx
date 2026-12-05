@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { RotateCcw } from "lucide-react"
-import { FRONT, Figure, FrontFigure, Greatsword, blendPose, idlePose, ikArm, mixFront, shoulderOf, type FPose, type Pose } from "./Runner"
+import { FRONT, Figure, FrontFigure, Greatsword, blendPose, idlePose, ikArm, mixFront, shoulderOf, swordGuardAt, type FPose, type Pose } from "./Runner"
 import { clamp, useFrame, useReducedMotion } from "./motion"
 
 /* deterministic random for the crowd layout */
@@ -385,13 +385,13 @@ function heroAt(S: Sim, t: number): Hero | null {
   if (t < T_LAND) {
     const u = t / T_LAND
     const p = FRONT.fall
-    return { view: "front", x: CX, y: -460 * (1 - u * u), sx: 1, pose: p, g: mixPt(p.lW, p.rW, 0.5), angle: -90, glow: 0 }
+    return { view: "front", x: CX, y: -460 * (1 - u * u), sx: 1, pose: p, g: swordGuardAt(p.rW, -90), angle: -90, glow: 0 }
   }
   if (t < T_PULL + FLIP / 2) {
     const pose = t < T_RISE ? FRONT.land : mixFront(FRONT.land, FRONT.stand, easeIO((t - T_RISE) / (T_PULL - T_RISE)))
     const y = t < T_RISE ? 5 * Math.sin(Math.min(1, ((t - T_LAND) / (T_RISE - T_LAND)) * 4) * Math.PI) : 0
     const sx = t < T_PULL ? 1 : Math.cos((Math.PI * (t - T_PULL)) / FLIP)
-    return { view: "front", x: CX, y, sx, pose, g: [pose.rW[0], pose.rW[1] + 2], angle: 90, glow: 0 }
+    return { view: "front", x: CX, y, sx, pose, g: swordGuardAt(pose.rW, 90), angle: 90, glow: 0 }
   }
 
   const idle = idlePose(t * 1000)
@@ -671,7 +671,7 @@ export default function Crowd({ name }: { name: string }) {
   const t = S.t
   const lay = S.lay
   const hero: Hero | null = reduced
-    ? { view: "front", x: CX, y: 0, sx: 1, pose: FRONT.stand, g: [FRONT.stand.rW[0], FRONT.stand.rW[1] + 2], angle: 90, glow: 0 }
+    ? { view: "front", x: CX, y: 0, sx: 1, pose: FRONT.stand, g: swordGuardAt(FRONT.stand.rW, 90), angle: 90, glow: 0 }
     : heroAt(S, t)
   const hits = S.started && !reduced ? impacts(t, S.calmAt) : []
   const storm = S.started && t >= T_FIRE && S.calmAt === Infinity
@@ -820,7 +820,7 @@ export default function Crowd({ name }: { name: string }) {
           {hero && (
             <g
               transform={`translate(${hero.x.toFixed(1)} ${(GROUND + hero.y).toFixed(1)}) scale(${(hero.sx * HERO_SCALE).toFixed(3)} ${HERO_SCALE})`}
-              style={{ ["--runner-line" as string]: INK }}
+              style={{ ["--runner-cloth-line" as string]: INK }}
             >
               <g clipPath="url(#crowd-ground)">
                 {hero.view === "side" && hero.smear && (
