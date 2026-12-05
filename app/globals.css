@@ -503,6 +503,25 @@
 @keyframes eclipse-spin {
   to { transform: rotate(360deg); }
 }
+@keyframes eclipse-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.eclipse-ball {
+  animation: eclipse-float 4.2s ease-in-out infinite;
+}
+.eclipse-ball .eclipse-corona {
+  inset: -32%;
+  filter: blur(2.5px);
+}
+.eclipse-ball .eclipse-ring {
+  inset: -14%;
+  filter: blur(1px);
+  animation-duration: 18s;
+}
+.eclipse-ball .eclipse-disc {
+  box-shadow: 0 0 0 1.5px rgba(255, 180, 90, 0.95), 0 0 14px 3px rgba(255, 120, 40, 0.6), 0 0 34px 10px rgba(224, 25, 43, 0.4);
+}
 @media (prefers-reduced-motion: reduce) {
-  .eclipse-corona, .eclipse-ring { animation: none; }
+  .eclipse-corona, .eclipse-ring, .eclipse-ball { animation: none; }
 }

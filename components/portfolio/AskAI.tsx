@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react"
 import { ArrowUp, MessageCircle, X } from "lucide-react"
 import { isTutorialRequest, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
 import type { Projects, WorkExperience } from "@/types/data"
@@ -20,7 +20,7 @@ type Msg = { role: "user" | "ai"; text: string }
 const SUGGESTIONS = ["I have a project in mind", "Can you build a mobile app?", "Show me recent work"]
 const PROJECT_QUESTION = "What should the first version do?"
 const CONTACT_HANDOFF = "Let's discuss the scope."
-const opening = (name: string) => `${name} is a software engineer. What would you like to build?`
+const opening = (name: string) => `Hey, this side ${name}'s AI assistant. What would you like to build?`
 const projectLink = (project: Projects["projects"][number]) => project.liveUrl ? `\n${project.liveUrl}` : ""
 
 const RELATED_WORK: [RegExp, string, string][] = [
@@ -143,17 +143,176 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
   }
 }
 
+const BALL_SIZE = 56
+const BALL_MARGIN = 18
+
+function clampBall(x: number, y: number) {
+  const maxX = Math.max(BALL_MARGIN, window.innerWidth - BALL_SIZE - BALL_MARGIN)
+  const maxY = Math.max(BALL_MARGIN, window.innerHeight - BALL_SIZE - BALL_MARGIN)
+  return {
+    x: Math.min(maxX, Math.max(BALL_MARGIN, x)),
+    y: Math.min(maxY, Math.max(BALL_MARGIN, y)),
+  }
+}
+
 export default function AskAI({ info, projects, work }: { info: Info; projects: Projects; work: WorkExperience }) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [typing, setTyping] = useState(false)
   const [input, setInput] = useState("")
   const brain = useRef(makeBrain(info, projects, work))
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const btnRef = useRef<HTMLButtonElement>(null)
+  const posRef = useRef({ x: 0, y: 0 })
+  const rafRef = useRef(0)
+  const suppressClickRef = useRef(false)
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    offsetX: 0,
+    offsetY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastT: 0,
+    vx: 0,
+    vy: 0,
+    moved: false,
+  })
   const publicLinks = new Map(projects.projects.flatMap((project) =>
     project.liveUrl?.startsWith("https://") ? [[project.liveUrl.replace(/\/$/, ""), project.liveUrl] as const] : [],
   ))
+
+  const applyBallPos = useCallback((x: number, y: number) => {
+    const clamped = clampBall(x, y)
+    posRef.current = clamped
+    if (btnRef.current) {
+      btnRef.current.style.transform = `translate3d(${clamped.x}px, ${clamped.y}px, 0)`
+    }
+    return clamped
+  }, [])
+
+  useEffect(() => {
+    const start = clampBall(window.innerWidth - BALL_SIZE - 24, window.innerHeight - BALL_SIZE - 24)
+    posRef.current = start
+    setMounted(true)
+    const onResize = () => applyBallPos(posRef.current.x, posRef.current.y)
+    window.addEventListener("resize", onResize)
+    return () => {
+      window.removeEventListener("resize", onResize)
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
+  }, [applyBallPos])
+
+  useEffect(() => {
+    if (mounted) applyBallPos(posRef.current.x, posRef.current.y)
+  }, [mounted, applyBallPos])
+
+  const launchBall = (initialVx: number, initialVy: number) => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    const cap = 34
+    let vx = Math.max(-cap, Math.min(cap, initialVx))
+    let vy = Math.max(-cap, Math.min(cap, initialVy))
+    let prev = performance.now()
+
+    const step = (now: number) => {
+      const dt = Math.min(2.5, Math.max(0.25, (now - prev) / 16.667))
+      prev = now
+      let nx = posRef.current.x + vx * dt
+      let ny = posRef.current.y + vy * dt
+      const maxX = Math.max(BALL_MARGIN, window.innerWidth - BALL_SIZE - BALL_MARGIN)
+      const maxY = Math.max(BALL_MARGIN, window.innerHeight - BALL_SIZE - BALL_MARGIN)
+
+      if (nx < BALL_MARGIN) {
+        nx = BALL_MARGIN
+        vx = Math.abs(vx) * 0.72
+      } else if (nx > maxX) {
+        nx = maxX
+        vx = -Math.abs(vx) * 0.72
+      }
+      if (ny < BALL_MARGIN) {
+        ny = BALL_MARGIN
+        vy = Math.abs(vy) * 0.72
+      } else if (ny > maxY) {
+        ny = maxY
+        vy = -Math.abs(vy) * 0.72
+      }
+
+      const friction = Math.pow(0.955, dt)
+      vx *= friction
+      vy *= friction
+      applyBallPos(nx, ny)
+
+      if (Math.hypot(vx, vy) > 0.15) {
+        rafRef.current = requestAnimationFrame(step)
+      } else {
+        rafRef.current = 0
+      }
+    }
+    rafRef.current = requestAnimationFrame(step)
+  }
+
+  const onBallPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
+    }
+    const rect = e.currentTarget.getBoundingClientRect()
+    const cur = mounted ? posRef.current : { x: rect.left, y: rect.top }
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - cur.x,
+      offsetY: e.clientY - cur.y,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      lastT: performance.now(),
+      vx: 0,
+      vy: 0,
+      moved: false,
+    }
+    setDragging(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onBallPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d.active || d.pointerId !== e.pointerId) return
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) >= 6) {
+      d.moved = true
+    }
+    const now = performance.now()
+    const dt = Math.max(4, now - d.lastT)
+    const instVx = ((e.clientX - d.lastX) / dt) * 16.667
+    const instVy = ((e.clientY - d.lastY) / dt) * 16.667
+    d.vx = d.vx * 0.45 + instVx * 0.55
+    d.vy = d.vy * 0.45 + instVy * 0.55
+    d.lastX = e.clientX
+    d.lastY = e.clientY
+    d.lastT = now
+    applyBallPos(e.clientX - d.offsetX, e.clientY - d.offsetY)
+  }
+
+  const endBallDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d.active || d.pointerId !== e.pointerId) return
+    d.active = false
+    setDragging(false)
+    if (d.moved) {
+      suppressClickRef.current = true
+      const stale = performance.now() - d.lastT > 80
+      if (!stale && Math.hypot(d.vx, d.vy) > 0.6) {
+        launchBall(d.vx, d.vy)
+      }
+    }
+  }
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 250)
@@ -204,13 +363,44 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
       />
 
       <button
-        onClick={() => setOpen(true)}
-        className={`fixed bottom-4 right-4 z-[56] inline-flex items-center gap-1.5 rounded-lg bg-lime px-3 py-2 text-[11px] font-medium text-on-lime shadow-[0_8px_30px_-6px_rgba(224,25,43,0.55)] transition duration-300 hover:-translate-y-0.5 ${
-          open ? "pointer-events-none translate-y-3 opacity-0" : ""
-        }`}
+        ref={btnRef}
+        type="button"
+        onPointerDown={onBallPointerDown}
+        onPointerMove={onBallPointerMove}
+        onPointerUp={endBallDrag}
+        onPointerCancel={endBallDrag}
+        onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false
+            return
+          }
+          setOpen(true)
+        }}
+        className={`fixed z-[56] h-14 w-14 touch-none select-none rounded-full outline-none ${
+          mounted ? "left-0 top-0" : "bottom-6 right-6"
+        } ${dragging ? "cursor-grabbing" : "cursor-grab"} ${open ? "pointer-events-none" : ""}`}
         aria-label="Ask the AI assistant"
       >
-        <MessageCircle className="h-3.5 w-3.5" /> Ask AI
+        <span
+          className={`block h-full w-full transition duration-300 ${
+            open ? "scale-50 opacity-0" : dragging ? "scale-105 opacity-100" : "scale-100 opacity-100 hover:scale-105"
+          }`}
+        >
+          <span
+            className="eclipse-ball relative grid h-full w-full place-items-center rounded-full"
+            style={{ animationPlayState: dragging ? "paused" : "running" }}
+          >
+            <span className="eclipse pointer-events-none absolute inset-0 rounded-full" aria-hidden>
+              <span className="eclipse-corona" />
+              <span className="eclipse-ring" />
+              <span className="eclipse-disc" />
+            </span>
+            <span className="relative z-10 flex flex-col items-center justify-center leading-none text-[#f7efe6]">
+              <MessageCircle className="h-4 w-4 stroke-[1.9]" />
+              <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-[#ffd7a8]">AI</span>
+            </span>
+          </span>
+        </span>
       </button>
 
       <div
