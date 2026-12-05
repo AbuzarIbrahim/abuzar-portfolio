@@ -50,7 +50,7 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
 
         <div className="flex justify-center" style={{ perspective: "1100px" }}>
           <div ref={cardRef} className="w-[min(72vw,300px)] will-change-transform" style={{ transformStyle: "preserve-3d" }}>
-            <Portrait alt={`Portrait of ${data.name.first} ${data.name.last}`} className="aspect-[4/5] w-full" />
+            <Portrait photo={false} alt={`Illustration of ${data.name.first} ${data.name.last}`} className="aspect-[4/5] w-full" />
           </div>
         </div>
 
