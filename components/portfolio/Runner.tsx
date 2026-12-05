@@ -56,6 +56,8 @@ const CLOTH = "#0d0d0d"
 const SKIN = "#efe3d3"
 const SHOE = "#f7f7f5"
 export const LIME = "#E0192B"
+export const CARRY_ANGLE = -128
+export const CRESCENT_SLASH = "M-10 -128 Q104 0 -10 128 Q44 0 -10 -128 Z"
 const SW = 1.6
 
 function Part({ d, fill, sw = SW }: { d: string; fill: string; sw?: number }) {
@@ -224,9 +226,11 @@ export function ikArm(sh: Pt, target: Pt): Limb {
   return { a, b: fa - a }
 }
 
+const SWORD_TIP: Pt = [101, 0.4]
+
 /** A huge slab greatsword. Local +x runs from the grip to the tip; `glow` 0..1 charges the blade. */
 export function Greatsword({ at, angle, glow = 0, line = "#121212", tint = LIME }: { at: Pt; angle: number; glow?: number; line?: string; tint?: string }) {
-  const blade = "M2 -6.2 L90 -6.2 L101 0.4 L90 6.2 L2 6.2 Z"
+  const blade = `M2 -6.2 L90 -6.2 L${SWORD_TIP.join(" ")} L90 6.2 L2 6.2 Z`
   return (
     <g transform={`translate(${f(at[0])} ${f(at[1])}) rotate(${f(angle)})`}>
       {glow > 0.02 && <path d={blade} fill="none" stroke={tint} strokeWidth={7 * glow} strokeLinejoin="round" opacity={0.85 * glow} />}
@@ -251,7 +255,16 @@ export function swordGuardAt(hand: Pt, angle: number): Pt {
   return [hand[0] + 3 * Math.cos(radians), hand[1] + 3 * Math.sin(radians)]
 }
 
-export function Figure({ pose }: { pose: Pose }) {
+export function swordTipAt(guard: Pt, angle: number): Pt {
+  const radians = (angle * Math.PI) / 180
+  const [x, y] = SWORD_TIP
+  return [
+    guard[0] + x * Math.cos(radians) - y * Math.sin(radians),
+    guard[1] + x * Math.sin(radians) + y * Math.cos(radians),
+  ]
+}
+
+export function Figure({ pose, rage = 0 }: { pose: Pose; rage?: number }) {
   const hip: Pt = [0, -(THIGH + SHIN + 3.5) + pose.hipDY]
   const u: Pt = [Math.sin(pose.lean), -Math.cos(pose.lean)]
   const fw: Pt = [Math.cos(pose.lean), Math.sin(pose.lean)]
@@ -302,6 +315,7 @@ export function Figure({ pose }: { pose: Pose }) {
         <path d="M5.6 -3.2 L9.6 -2.6" stroke={CLOTH} strokeWidth={1.7} strokeLinecap="round" />
         <path d="M6.2 0 Q7.4 -0.9 8.6 -0.2" stroke={CLOTH} strokeWidth={1.3} fill="none" strokeLinecap="round" />
         <circle cx={7.6} cy={0} r={2.9} fill="rgba(255,255,255,0.15)" stroke={CLOTH} strokeWidth={1.1} />
+        {rage > 0.01 && <path d="M5.8 0.2 L9.5 -0.7" stroke="#ff3554" strokeWidth={1.7} strokeLinecap="round" opacity={rage} />}
         <path d="M4.7 -0.4 L-0.4 0.6" stroke={CLOTH} strokeWidth={1} strokeLinecap="round" />
         <path d="M8.4 6.4 L10.3 6.2" stroke={CLOTH} strokeWidth={1.1} strokeLinecap="round" />
       </g>

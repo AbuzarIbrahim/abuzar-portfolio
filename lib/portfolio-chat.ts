@@ -1,3 +1,7 @@
+export function portfolioGreeting(name: string) {
+  return `Hi, I’m ${name}’s AI assistant. What would you like to build?`
+}
+
 export const PORTFOLIO_REDIRECT =
   "Ask me about Abuzar’s work or tell me what you need built. He can help with apps, WordPress, automation, and AI tools or voice agents."
 

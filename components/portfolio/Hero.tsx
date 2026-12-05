@@ -37,19 +37,19 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
             </h2>
           </Reveal>
           <Reveal delay={120}>
-            <p className="max-w-[16rem] text-lg font-medium leading-snug">Backend Engineer &amp; Full-Stack Developer.</p>
+            <p className="max-w-[16rem] text-lg font-medium leading-snug">{data.title}</p>
           </Reveal>
           <Reveal delay={220} className="space-y-1 text-xs text-paper-dim">
             <div className="mb-2 text-[10px] uppercase tracking-widest text-paper-faint">Currently at</div>
             <div className="font-semibold text-paper">{data.current.company}</div>
             <div>{data.current.role}</div>
             <div>{data.current.location ?? data.status.location}</div>
-            <div className="pt-2 text-paper">+ Freelance · idea → deployment, client handling</div>
+            <div className="pt-2 text-paper">+ Freelance · from idea to deployment</div>
           </Reveal>
         </div>
 
         <div className="flex justify-center" style={{ perspective: "1100px" }}>
-          <div ref={cardRef} className="w-[min(72vw,300px)] will-change-transform" style={{ transformStyle: "preserve-3d" }}>
+          <div ref={cardRef} data-journey-origin className="w-[min(72vw,300px)] will-change-transform" style={{ transformStyle: "preserve-3d" }}>
             <Portrait photo={false} alt={`Illustration of ${data.name.first} ${data.name.last}`} className="aspect-[4/5] w-full" />
           </div>
         </div>
@@ -57,11 +57,11 @@ export default function Hero({ data }: { data: PersonalInfo & { current: Persona
         <div className="space-y-6">
           <Reveal delay={150}>
             <p className="max-w-xs text-base leading-relaxed text-paper-dim">
-              I specialise in <b className="font-semibold text-paper">backend systems</b> and{" "}
-              <b className="font-semibold text-paper">AI automation</b>, and I work{" "}
-              <b className="font-semibold text-paper">full stack</b>: Next.js &amp; React frontends, APIs, databases and
-              mobile apps. I take products from <b className="font-semibold text-lime-text">idea to deployment</b> on my
-              own, and handle the client side too, from the first call to launch and support.
+              I build <b className="font-semibold text-paper">backend systems</b> and{" "}
+              <b className="font-semibold text-paper">AI automation workflows</b>. I work across the{" "}
+              <b className="font-semibold text-paper">full stack</b>, building Next.js and React frontends, APIs,
+              databases, and mobile apps. I take products from <b className="font-semibold text-lime-text">idea to deployment</b>{" "}
+              and work directly with clients from the first call through launch and support.
             </p>
           </Reveal>
           <Reveal delay={250} className="flex flex-wrap gap-2">

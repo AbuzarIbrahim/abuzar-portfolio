@@ -5,8 +5,8 @@
     {
       "year": "2026",
       "title": "Suvidha EMI",
-      "problem": "Retailers selling phones on EMI need to track repayments, restrict devices when EMIs go overdue, and get their settlements paid out.",
-      "challenge": "Retailer onboarding saved the user and the bank details through two async steps a few hundred milliseconds apart. If they overlapped, the API still reported success, but the retailer could never be paid, and it only surfaced at payout time.",
+      "problem": "Retailers who sell phones in monthly installments need to track repayments, restrict devices when payments are overdue, and receive payouts.",
+      "challenge": "Retailer onboarding saved user records and bank details in two asynchronous steps a few hundred milliseconds apart. If the steps overlapped, the API reported success even though the retailer could not receive payouts. The issue surfaced only when a payout was attempted.",
       "solution": "Made Razorpay contact creation independent of step order, so payout accounts are always set up, and wrote a script that reproduces the race to prove the fix. Added idempotent settlement credits with database locks and constraints, so a retry can't credit a retailer twice.",
       "description": "Built the backend for a 5-role EMI platform: IMEI-based device management, EMI and payment workflows, automated device restriction on overdue EMIs and Aadhaar OTP flows. Managed Docker, MinIO and Jenkins deployments.",
       "tech": ["NestJS", "PostgreSQL", "Docker", "MinIO", "Jenkins", "Razorpay", "Cashfree"],
@@ -29,7 +29,7 @@
       "title": "AI Voice Calling Agent",
       "problem": "Calling a list of leads by hand is slow, so businesses need an AI agent that can hold a real phone conversation and act on it.",
       "challenge": "Live call audio has to pass through speech-to-text, the AI model and text-to-speech quickly enough to feel like a natural conversation, while the agent also triggers actions during the call.",
-      "solution": "Streamed Twilio call audio over WebSockets through Deepgram, Gemini and text-to-speech, using an event bus to coordinate the services. Added tool-calling and n8n webhooks so the agent can act during calls, and CSV upload with call logs for outbound campaigns.",
+      "solution": "Streamed Twilio call audio over WebSockets through Deepgram, Gemini, and text-to-speech, using an event bus to coordinate the services. Added tool calling and n8n webhooks so the agent can act during calls. Added CSV uploads and call logs for outbound campaigns.",
       "description": "Designed real-time voice-to-voice AI over WebSockets (Twilio, Deepgram STT, Gemini, TTS) with dynamic variable injection, tool-calling, n8n/webhook workflows and multilingual agents.",
       "tech": ["Bun", "TypeScript", "Twilio", "Deepgram", "Gemini 2.5 Flash", "OpenAI TTS", "Retell AI", "Vapi", "n8n"],
       "status": "Private"
@@ -37,10 +37,10 @@
     {
       "year": "2026",
       "title": "Mehram Match",
-      "problem": "Matchmaking consultants need to find suitable matches across each other's members, and families need a private way to talk.",
+      "problem": "Matchmaking consultants need to find suitable matches among members across their networks, and families need a private way to talk.",
       "challenge": "Partner search was half-built: location filters did nothing because the data sat in a JSONB column, and only some partner preferences were used. Chat also had to stay private, even from the server storing the messages.",
       "solution": "Rebuilt search on a QueryBuilder with strict filters and weighted preference scoring. Built end-to-end encrypted chat where keys are derived on the client and the server stores only ciphertext, with Redis handling presence and unread counts.",
-      "description": "Built a matchmaking backend with Admin and Consultant roles; designed and smoke-tested ~140 API endpoints; implemented real-time one-to-one chat (WebSockets + Redis) and an E2E encryption architecture.",
+      "description": "Built a matchmaking backend with Admin and Consultant roles. Designed and smoke-tested about 140 API endpoints. Implemented real-time one-to-one chat with WebSockets, Redis, and end-to-end encryption.",
       "tech": ["NestJS", "PostgreSQL", "TypeORM", "Redis", "WebSockets", "JWT", "Zod"],
       "status": "Live",
       "liveUrl": "https://www.mehrammatch.com/"
@@ -88,5 +88,5 @@
       "status": "Private"
     }
   ],
-  "note": "Stay tuned, there's more to come soon!"
+  "note": "More projects are on the way."
 }

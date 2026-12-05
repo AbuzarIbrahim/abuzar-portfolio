@@ -40,9 +40,6 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${archivo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="icon" href="/guts.jpeg" type="image/jpeg" />
-      </head>
       <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"

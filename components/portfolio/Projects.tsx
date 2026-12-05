@@ -138,7 +138,7 @@ export default function Projects({ data, github }: { data: ProjectsData; github?
         </div>
         <Reveal delay={150}>
           <p className="mt-6 max-w-sm text-xs leading-relaxed text-paper-dim">
-            Production work across SaaS, fintech, legal-tech and AI. Open a folder to read the case study.
+            Production work in SaaS, fintech, legal tech, and AI. Open a folder to read the case study.
           </p>
         </Reveal>
 

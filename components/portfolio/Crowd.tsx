@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 import { RotateCcw } from "lucide-react"
-import { FRONT, Figure, FrontFigure, Greatsword, blendPose, idlePose, ikArm, mixFront, shoulderOf, swordGuardAt, type FPose, type Pose } from "./Runner"
+import { CRESCENT_SLASH, FRONT, Figure, FrontFigure, Greatsword, blendPose, idlePose, ikArm, mixFront, shoulderOf, swordGuardAt, type FPose, type Pose } from "./Runner"
 import { clamp, useFrame, useReducedMotion } from "./motion"
 
 /* deterministic random for the crowd layout */
@@ -37,8 +37,10 @@ const STORM_MAX = 8 // nobody resists longer than this
 const SETTLE = 0.7
 const WALK = 150 // units / s
 const REACH = 28 // shoulder → grip while swinging
-const TITLE = "ALLAH'S DECREE"
-const SUBTITLE = "whatever He has written, will be"
+const TITLE = "GOD'S DECREE"
+const HOLD = 2.4 // how long the written line stays before fading
+const FADE = 1.0 // line fades out, then the name fades back in
+const SUBTITLE = "Whatever He has written will be."
 
 type Pt = [number, number]
 
@@ -277,7 +279,7 @@ const CRACKS = (() => {
 
 /* ------------------------------ physics ------------------------------ */
 
-type Phys = { mode: 0 | 1 | 2 | 3 | 4; dx: number; dy: number; rot: number; vx: number; vy: number; vr: number; ret0: number }
+type Phys = { mode: 0 | 1 | 2 | 3 | 4; dx: number; dy: number; rot: number; vx: number; vy: number; vr: number; ret0: number; strollAt?: number }
 const freshPhys = (): Phys[] => PEOPLE.map(() => ({ mode: 0, dx: 0, dy: 0, rot: 0, vx: 0, vy: 0, vr: 0, ret0: 0 }))
 
 const ease = (t: number) => 1 - Math.pow(1 - clamp(t), 3)
@@ -469,6 +471,23 @@ function sector(c: Pt, a0: number, a1: number, ri: number, ro: number) {
 
 /* ------------------------------ the scene ------------------------------ */
 
+/** Dashed ground line with small code-bracket markers. */
+function Backdrop() {
+  return (
+    <g aria-hidden>
+      <line x1={-200} y1={GROUND + 6} x2={1800} y2={GROUND + 6} stroke={INK} strokeWidth={2.6} strokeDasharray="18 10" />
+      <g fill="none" stroke={INK} strokeWidth={1.4} strokeLinejoin="round">
+        {[120, 410, 690, 980, 1270, 1520].map((x) => (
+          <g key={x} transform={`translate(${x} ${GROUND + 6})`}>
+            <rect x={-9} y={-7} width={18} height={13} rx={1.5} fill="#ffffff" />
+            <path d="M-3 -3 L-6 0 L-3 3 M3 -3 L6 0 L3 3" />
+          </g>
+        ))}
+      </g>
+    </g>
+  )
+}
+
 export default function Crowd({ name }: { name: string }) {
   const wrap = useRef<HTMLDivElement>(null)
   const shakeRef = useRef<HTMLDivElement>(null)
@@ -616,6 +635,20 @@ export default function Crowd({ name }: { name: string }) {
           ph.dx = ph.dy = ph.rot = 0
         }
       }
+      // back home after the fight: stroll across like pedestrians on a pavement, looping off-screen
+      if (ph.mode === 0 && S.exitAt !== Infinity) {
+        if (ph.strollAt === undefined) ph.strollAt = t
+        const walk = t - ph.strollAt
+        const dir = i % 2 ? 1 : -1
+        const speed = 34 + ((i * 37) % 36)
+        const span = 2000
+        const ramp = clamp(walk / 0.8) // ease into the walk instead of starting at full speed
+        const wx = p.x + dir * speed * (walk - 0.4 * (1 - ramp) * Math.min(walk, 0.8))
+        ph.dx = ((((wx + 200) % span) + span) % span) - 200 - p.x
+        const step = walk * (6 + (i % 3)) + i
+        ph.dy = -Math.abs(Math.sin(step)) * 3.2 * ramp
+        ph.rot = Math.sin(step) * 2.4 * ramp
+      }
       if (ph.mode < 3 && t >= T_FIRE) allGone = false
       if (ph.mode !== 0) allHome = false
       const el = els.current[i]
@@ -634,7 +667,7 @@ export default function Crowd({ name }: { name: string }) {
       if (!hero && S.exitAt === Infinity) S.exitAt = t
       if (S.reveal <= S.lay.L + 0.5 && S.writtenAt === Infinity) S.writtenAt = t
     }
-    if (S.exitAt !== Infinity && t > S.exitAt + 0.3 && allHome && !S.done) {
+    if (S.exitAt !== Infinity && t > S.exitAt + 0.3 && allHome && t > S.writtenAt + HOLD + FADE * 1.6 && !S.done) {
       S.done = true
       setDone(true)
     }
@@ -660,7 +693,8 @@ export default function Crowd({ name }: { name: string }) {
     }
     if (textRef.current) {
       textRef.current.style.transform = `translate3d(${(sx * 0.6).toFixed(1)}px, ${(sy * 0.6).toFixed(1)}px, 0)`
-      textRef.current.style.opacity = String(1 - clamp((t - walkAt) / 0.8))
+      const back = clamp((t - S.writtenAt - HOLD - FADE * 0.5) / FADE)
+      textRef.current.style.opacity = String(Math.max(1 - clamp((t - walkAt) / 0.8), back))
     }
 
     setTick((n) => (n + 1) % 1e6)
@@ -690,7 +724,8 @@ export default function Crowd({ name }: { name: string }) {
       <div ref={shakeRef} className="absolute inset-0 will-change-transform">
         <div
           ref={textRef}
-          className="font-display pointer-events-none absolute inset-x-0 top-[2%] select-none text-center text-[clamp(5rem,23vw,22rem)] font-black uppercase leading-none tracking-tight text-[#e7e6e2]"
+          className="font-display pointer-events-none absolute inset-x-0 top-[2%] select-none text-center text-[clamp(5rem,23vw,22rem)] font-black uppercase leading-none tracking-tight"
+          style={{ backgroundImage: "linear-gradient(to bottom, #d2d2cf 0%, #e2e2df 45%, rgba(255,255,255,0) 92%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
           aria-hidden
         >
           {name}.
@@ -704,6 +739,9 @@ export default function Crowd({ name }: { name: string }) {
               <rect x={Number.isFinite(reveal) ? Math.min(reveal, 5000) : 5000} y={-200} width={20000} height={800} />
             </clipPath>
           </defs>
+
+          {/* dashed ground line */}
+          <Backdrop />
 
           {/* manga focus lines + wind */}
           {storm && (
@@ -748,7 +786,7 @@ export default function Crowd({ name }: { name: string }) {
 
           {/* قَدَرُ الله, written behind him as he walks away */}
           {/* the meaning, written behind him as he walks away */}
-          <g clipPath="url(#crowd-write)">
+          <g clipPath="url(#crowd-write)" opacity={Number.isFinite(S.writtenAt) ? 1 - clamp((t - S.writtenAt - HOLD) / FADE) : 1}>
             <g transform={lay ? `translate(${lay.xc.toFixed(1)} ${lay.base.toFixed(1)}) scale(${lay.k.toFixed(3)})` : `translate(${CX} ${GROUND - 235})`}>
               <text ref={arRef} textAnchor="middle" className="font-display" fontSize={150} fontWeight={900} fill={INK} stroke={RED} strokeWidth={6} strokeLinejoin="round" paintOrder="stroke">
                 {TITLE}
@@ -806,7 +844,7 @@ export default function Crowd({ name }: { name: string }) {
             const x = CX + dir * (70 + 1300 * age)
             return (
               <g key={i} transform={`translate(${x.toFixed(1)} ${GROUND - 125}) scale(${dir} 1)`} opacity={1 - (age / 1.1) * 0.6}>
-                <path d="M-10 -128 Q104 0 -10 128 Q44 0 -10 -128 Z" fill={RED} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+                <path d={CRESCENT_SLASH} fill={RED} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
                 <g stroke={INK} strokeWidth={2} strokeLinecap="round">
                   <line x1={-40} y1={-70} x2={-150} y2={-70} />
                   <line x1={-30} y1={0} x2={-190} y2={0} />

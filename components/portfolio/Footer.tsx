@@ -18,7 +18,7 @@ const EXPLORE = [
  * The footer sits fixed underneath the page; a transparent spacer of the same
  * height lets the content slide up and uncover it.
  */
-export default function Footer({ first, full, email }: { first: string; full: string; email: string }) {
+export default function Footer({ first, full, title, email }: { first: string; full: string; title: string; email: string }) {
   const ref = useRef<HTMLElement>(null)
   const [h, setH] = useState(0)
   const [fits, setFits] = useState(true)
@@ -51,9 +51,7 @@ export default function Footer({ first, full, email }: { first: string; full: st
               <span className="text-lime">.</span>
             </div>
             <div className="mt-2 text-[11px] leading-relaxed text-white/50">
-              Backend Engineer &amp;
-              <br />
-              Full-Stack Developer.
+              {title}
             </div>
           </div>
           <div>
@@ -81,7 +79,7 @@ export default function Footer({ first, full, email }: { first: string; full: st
           </a>
         </div>
 
-        <div className="relative h-[clamp(320px,58vh,620px)] overflow-hidden bg-white">
+        <div id="footer-scene" className="relative h-[clamp(320px,58vh,620px)] overflow-hidden bg-white">
           <Crowd name={first} />
         </div>
         <div className="px-5 py-3 text-[10px] text-white/35 sm:px-10 md:px-16">Built with Next.js · the footer is the main character now.</div>

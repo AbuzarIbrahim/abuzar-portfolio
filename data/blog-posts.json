@@ -10,7 +10,7 @@
     },
     {
       "title": "Getting Started with .NET: From Console Apps to Full Stack",
-      "excerpt": "An overview of the .NET platform for developers—covering core components, supported app types, and a minimal console-based To-Do app.",
+      "excerpt": "An overview of the .NET platform, its core components, and the types of applications you can build with C#.",
       "date": "Jul 2026",
       "readTime": "7 min",
       "slug": "getting-started-with-dotnet"

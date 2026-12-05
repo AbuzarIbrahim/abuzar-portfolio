@@ -3,8 +3,8 @@
     "first": "Abuzar",
     "last": "Ibrahim"
   },
-  "title": "Software Engineer / Full-Stack Developer — Backend Engineering & AI Automation",
-  "summary": "Backend-specialised full-stack engineer. Builds backends (NestJS/TypeScript, PostgreSQL, multi-tenant SaaS, RBAC, payments, LLM and voice-AI automation) and the frontends on top of them (Next.js, React, Tailwind). Takes products from idea to end-to-end deployment on his own and handles the client side himself: requirements, scoping, communication, delivery and support. Also freelances, and has started building mobile apps with React Native.",
+  "title": "Software engineer specializing in backend development.",
+  "summary": "Abuzar is a full-stack engineer who specializes in backend systems and AI automation. He builds multi-tenant SaaS platforms with NestJS, TypeScript, and PostgreSQL, and develops frontends with Next.js, React, and Tailwind CSS. He works directly with freelance clients from scoping through deployment and support. He also builds mobile apps with React Native.",
   "status": {
     "available": true,
     "text": "Available for work",
@@ -16,9 +16,9 @@
     "period": "Mar 2025 – Present",
     "location": "Mumbai, India",
     "highlights": [
-      "Design backend architectures, REST APIs, and database schemas with Node.js, TypeScript, and NestJS; implement JWT, OTP, and RBAC.",
-      "Build real-time (WebSockets), LLM (OpenAI, Gemini), voice-AI calling, WhatsApp API, and n8n automation features.",
-      "Own deployment (Docker, Portainer, CI/CD), payment integrations, client requirements, and frontend coordination."
+      "Design backend architectures, REST APIs, and database schemas with Node.js, TypeScript, and NestJS. Implement JWT, OTP, and RBAC.",
+      "Build real-time features with WebSockets and integrate LLMs through OpenAI and Gemini. Develop AI voice agents, WhatsApp API integrations, and n8n automations.",
+      "Manage deployments with Docker, Portainer, and CI/CD. Integrate payments, gather client requirements, and coordinate frontend work."
     ]
   },
   "skills": [
@@ -160,11 +160,11 @@
     "System Design Thinking",
     "Research-Oriented Mindset",
     "Strong Communication",
-    "Client Handling",
+    "Client Communication",
     "Multitasking",
     "Problem Solving",
     "Team Collaboration",
-    "Work-Driven-Attitude"
+    "Self-Motivation"
   ],
   "contact": {
     "email": "abuzaribrahim755@gmail.com"
@@ -186,6 +186,6 @@
   },
   "freelance": {
     "available": true,
-    "text": "Takes freelance projects end to end: discovery call, requirements and scoping, client handling, design, build, deployment, handover and support."
+    "text": "Works directly with freelance clients from the first call through scoping, design, development, deployment, and ongoing support."
   }
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react"
 import { ArrowUp, MessageCircle, X } from "lucide-react"
-import { isTutorialRequest, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
+import { isTutorialRequest, portfolioGreeting, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
 import type { Projects, WorkExperience } from "@/types/data"
 
 type Info = {
@@ -20,7 +20,6 @@ type Msg = { role: "user" | "ai"; text: string }
 const SUGGESTIONS = ["I have a project in mind", "Can you build a mobile app?", "Show me recent work"]
 const PROJECT_QUESTION = "What should the first version do?"
 const CONTACT_HANDOFF = "Let's discuss the scope."
-const opening = (name: string) => `Hey, this side ${name}'s AI assistant. What would you like to build?`
 const projectLink = (project: Projects["projects"][number]) => project.liveUrl ? `\n${project.liveUrl}` : ""
 
 const RELATED_WORK: [RegExp, string, string][] = [
@@ -45,7 +44,7 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
 
     if (isTutorialRequest(raw, projectNames)) return PORTFOLIO_REDIRECT
 
-    if (/^(?:hi|hey|hello|good (?:morning|afternoon|evening))[!?.\s]*$/.test(q)) return opening(first)
+    if (/^(?:hi|hey|hello|good (?:morning|afternoon|evening))[!?.\s]*$/.test(q)) return portfolioGreeting(first)
 
     const wantsExamples = /\b(?:examples?|links?|recent work|(?:show|see)\b.*\b(?:work|projects?|built))\b/.test(q)
     const relevant = RELATED_WORK.find(([pattern]) => pattern.test(q))
@@ -136,7 +135,7 @@ function makeBrain(info: Info, projects: Projects, work: WorkExperience) {
     }
 
     if (has(q, "who", "about", "yourself", first.toLowerCase())) {
-      return opening(first)
+      return portfolioGreeting(first)
     }
 
     return PORTFOLIO_REDIRECT
@@ -424,7 +423,7 @@ export default function AskAI({ info, projects, work }: { info: Info; projects: 
           {msgs.length === 0 ? (
             <div className="flex h-full flex-col justify-center">
               <div className="text-2xl font-medium leading-tight tracking-tight">
-                {opening(info.name.first)}
+                {portfolioGreeting(info.name.first)}
               </div>
               <div className="mt-5 flex flex-wrap gap-1.5">
                 {SUGGESTIONS.map((s) => (

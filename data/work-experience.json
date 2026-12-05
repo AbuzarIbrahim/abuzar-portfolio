@@ -6,14 +6,14 @@
       "year": "2025",
       "role": "Backend Engineer",
       "company": "Cubosquare Technology Pvt. Ltd.",
-      "description": "Design backend architectures, REST APIs and database schemas with Node.js, TypeScript and NestJS; implement JWT, OTP and RBAC. Build real-time (WebSockets), LLM (OpenAI, Gemini), voice-AI calling, WhatsApp API and n8n automation features. Own deployment (Docker, Portainer, CI/CD), payment integrations, client requirements and frontend coordination.",
+      "description": "Design backend architectures, REST APIs, and database schemas with Node.js, TypeScript, and NestJS. Implement JWT, OTP, and RBAC. Build real-time features with WebSockets and integrate LLMs through OpenAI and Gemini. Develop AI voice agents, WhatsApp API integrations, and n8n automations. Manage deployments, integrate payments, gather client requirements, and coordinate frontend work.",
       "tech": ["Node.js", "TypeScript", "NestJS", "WebSockets", "OpenAI", "Gemini", "n8n", "Docker", "Portainer"]
     },
     {
       "year": "2024",
       "role": "UI Developer Intern",
       "company": "Androcoders",
-      "description": "Built responsive React, TypeScript and Tailwind CSS UIs, real-time dashboards and AI interfaces.",
+      "description": "Built responsive web UIs, including real-time dashboards and AI interfaces, with React, TypeScript, and Tailwind CSS.",
       "tech": ["React", "TypeScript", "Tailwind CSS"]
     }
   ]

@@ -6,7 +6,7 @@ import { z } from "zod"
 import info from "@/data/personal-info.json"
 import projects from "@/data/projects.json"
 import work from "@/data/work-experience.json"
-import { isTutorialRequest, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
+import { isTutorialRequest, portfolioGreeting, PORTFOLIO_REDIRECT } from "@/lib/portfolio-chat"
 
 export const runtime = "nodejs"
 
@@ -28,7 +28,7 @@ const SYSTEM = `You are the assistant on the portfolio website of Mohd Abuzar Ib
 2. Answer direct questions about his work, skills, experience, services and availability.
 
 CONVERSATION
-- On a greeting, say "Hey, this side ${info.name.first}'s AI assistant. What would you like to build?" Skip the stack and résumé summary.
+- On a greeting, say "${portfolioGreeting(info.name.first)}" Use US English spelling.
 - Keep normal replies to one or two short sentences and one question at most. Use plain text. Go into detail only when asked.
 - Treat a proposed product, feature, integration or industry as a new project opportunity. For a plausible software project, lead with "We can help build that" and ask one specific question about the first version, its users, or the feature they need most. Keep the conversation moving even if the exact project is new to him.
 - When the visitor shows project interest or asks for examples or links, share at most two relevant portfolio projects. Name the overlap and put each project's exact liveUrl from the portfolio data on its own line. For private projects, describe the overlap without a link. If there is no close match, ask about what the visitor wants to build. Do not claim he built the same product, used an unverified technology, or worked for a client that the portfolio does not list.
@@ -63,7 +63,7 @@ const esc = (v: unknown) =>
 const leadHits = new Map<string, number[]>()
 async function saveLead(ip: string, args: Record<string, unknown>, transcript: string) {
   const email = String(args.email ?? "").trim()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: "That email doesn't look valid. Ask the visitor to re-check it." }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: "That email address doesn't look valid. Ask the visitor to check it." }
   const now = Date.now()
   const recent = (leadHits.get(ip) ?? []).filter((t) => now - t < 60 * 60_000)
   if (recent.length >= 3) return { ok: false, error: "Too many leads from this visitor; point them to the email instead." }
